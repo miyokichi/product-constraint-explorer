@@ -1,0 +1,193 @@
+{
+  "model": "PCE-L1/1.0",
+  "calibration": "unvalidated",
+  "evidence": "PCE 仕様例 §5.3。寸法・物性・GDRを含め仮想値。実測校正なし",
+  "applicability": "uniform horizontal M1 pair, fixed pitch, square overlay bounds, sidewall only",
+  "geometry": {
+    "top": "DEMO",
+    "dbu_um": 0.0005,
+    "objects": {
+      "M1_A": {
+        "cell": "PAIR",
+        "layer": "1/0",
+        "bbox_nm": [
+          1000.0,
+          450.0,
+          11000.0,
+          550.0
+        ]
+      },
+      "M1_B": {
+        "cell": "PAIR",
+        "layer": "1/0",
+        "bbox_nm": [
+          1000.0,
+          630.0,
+          11000.0,
+          730.0
+        ]
+      },
+      "V1": {
+        "cell": "PAIR",
+        "layer": "2/0",
+        "bbox_nm": [
+          5967.5,
+          467.5,
+          6032.5,
+          532.5
+        ]
+      },
+      "M2": {
+        "cell": "PAIR",
+        "layer": "3/0",
+        "bbox_nm": [
+          5940.0,
+          300.0,
+          6060.0,
+          900.0
+        ]
+      }
+    },
+    "width": 100.0,
+    "length": 10000.0,
+    "pitch": 180.0,
+    "via_width": 65.0,
+    "offset": 0.0,
+    "end_clearance": 4967.5
+  },
+  "assumptions": {
+    "evidence": "PCE 仕様例 §5.3。寸法・物性・GDRを含め仮想値。実測校正なし",
+    "bias_nm": -10,
+    "cd_pm_nm": 10,
+    "overlay_pm_nm": 10,
+    "thickness_nm": 100,
+    "rho_nOhm_m": 50,
+    "epsilon_r": 3.9,
+    "design_width_min_nm": 90,
+    "design_space_min_nm": 70,
+    "resistance_max_ohm": 60,
+    "space_min_nm": 70,
+    "enclosure_min_nm": 5
+  },
+  "baseline": {
+    "delta": 0,
+    "target": 90.0,
+    "minimum": 80.0,
+    "maximum": 100.0,
+    "R": 55.55555555555556,
+    "C": 0.383681471888,
+    "rules": {
+      "GDR_width": {
+        "value": 100.0,
+        "limit": 90,
+        "sense": "≥",
+        "margin": 10.0,
+        "status": "PASS"
+      },
+      "GDR_space": {
+        "value": 80.0,
+        "limit": 70,
+        "sense": "≥",
+        "margin": 10.0,
+        "status": "PASS"
+      },
+      "R_max": {
+        "value": 62.5,
+        "limit": 60,
+        "sense": "≤",
+        "margin": -2.5,
+        "status": "FAIL"
+      },
+      "space": {
+        "value": 80.0,
+        "limit": 70,
+        "sense": "≥",
+        "margin": 10.0,
+        "status": "PASS"
+      },
+      "enclosure": {
+        "value": -2.5,
+        "limit": 5,
+        "sense": "≥",
+        "margin": -7.5,
+        "status": "FAIL"
+      }
+    }
+  },
+  "current": {
+    "delta": 0,
+    "target": 90.0,
+    "minimum": 80.0,
+    "maximum": 100.0,
+    "R": 55.55555555555556,
+    "C": 0.383681471888,
+    "rules": {
+      "GDR_width": {
+        "value": 100.0,
+        "limit": 90,
+        "sense": "≥",
+        "margin": 10.0,
+        "status": "PASS"
+      },
+      "GDR_space": {
+        "value": 80.0,
+        "limit": 70,
+        "sense": "≥",
+        "margin": 10.0,
+        "status": "PASS"
+      },
+      "R_max": {
+        "value": 62.5,
+        "limit": 60,
+        "sense": "≤",
+        "margin": -2.5,
+        "status": "FAIL"
+      },
+      "space": {
+        "value": 80.0,
+        "limit": 70,
+        "sense": "≥",
+        "margin": 10.0,
+        "status": "PASS"
+      },
+      "enclosure": {
+        "value": -2.5,
+        "limit": 5,
+        "sense": "≥",
+        "margin": -7.5,
+        "status": "FAIL"
+      }
+    }
+  },
+  "sensitivity_per_nm": {
+    "R": -0.617283958238346,
+    "C": 0.00426312751805602,
+    "GDR_width": 0.0,
+    "GDR_space": 0.0,
+    "R_max": -0.7812500122074795,
+    "space": -1.0000000000005116,
+    "enclosure": 0.5000000000002558
+  },
+  "intervals_nm": {
+    "R_max": [
+      3.3333333333333286,
+      null
+    ],
+    "space": [
+      null,
+      10.0
+    ],
+    "enclosure": [
+      15.0,
+      null
+    ]
+  },
+  "fixed_failures": [],
+  "conflicts": [
+    [
+      "space",
+      "enclosure"
+    ]
+  ],
+  "feasible_nm": null
+}

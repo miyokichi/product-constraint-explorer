@@ -1,0 +1,14 @@
+{
+  "evidence": "PCE 仕様例 §5.3。寸法・物性・GDRを含め仮想値。実測校正なし",
+  "bias_nm": -10,
+  "cd_pm_nm": 10,
+  "overlay_pm_nm": 10,
+  "thickness_nm": 100,
+  "rho_nOhm_m": 50,
+  "epsilon_r": 3.9,
+  "design_width_min_nm": 90,
+  "design_space_min_nm": 70,
+  "resistance_max_ohm": 60,
+  "space_min_nm": 70,
+  "enclosure_min_nm": 5
+}

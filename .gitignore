@@ -1,0 +1,7 @@
+.venv/
+.tools/
+__pycache__/
+*.pyc
+outputs/
+klayout-*-win64.zip
+*.part

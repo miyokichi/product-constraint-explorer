@@ -1,0 +1,72 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCE | 配線幅と制約の解析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#193047;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#132b40;color:white;padding:16px 5%;letter-spacing:.04em}
+main{max-width:1060px;padding:0 20px;margin:30px auto}
+section,details{background:white;border:1px solid #dbe3ea;border-radius:14px;padding:22px;margin:14px 0}
+h1{font-size:26px;margin:0}h2{font-size:16px;margin:0 0 12px}
+small,p{color:#52687c}p{margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button,select{font:inherit;border-radius:7px;padding:6px 10px;background:white;color:inherit;border:1px solid #b6c5d1;cursor:pointer}
+input{width:100%;accent-color:#116ac3}strong{font-size:26px;display:block}
+#summary{padding:14px;border-radius:8px;background:#fff1e8;color:#943d16;margin-top:18px}
+#summary.ok{background:#def7ef;color:#07664d}
+.track{height:12px;background:#e8edf1;position:relative;border-radius:3px;margin:6px 0 14px}
+.bar{position:absolute;background:#37af99;height:100%;border-radius:3px}.pin{position:absolute;width:2px;height:20px;top:-4px;background:#16375b}
+table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:10px;text-align:right;border-bottom:1px solid #e6edf1}th{color:#556d80;font-size:13px}td:first-child,th:first-child{text-align:left}
+.FAIL{color:#b6382c}.PASS{color:#00755b}pre{overflow:auto}summary{cursor:pointer}
+@media(max-width:760px){.grid{display:block}section{padding:16px}main{padding:0 10px}}
+</style>
+<header><b>PCE</b>　 Product Constraint Explorer</header>
+<main><div class="line"><h1>M1 配線幅の変更影響</h1><small id="meta"></small></div>
+<div class="grid"><section>
+<div class="line"><h2>加工ターゲット幅の変更量</h2><button id="reset">初期値に戻す</button></div>
+<strong id="amount"></strong><input id="width" type="range" min="-30" max="30" value="0" aria-label="幅変更量 nm">
+<div class="line"><small>−30 nm</small><small>0</small><small>+30 nm</small></div>
+<p id="range"></p>
+<label class="line">Overlay 条件<select id="overlay"></select></label>
+<hr style="border:0;border-top:1px solid #dae3eb;margin:20px 0">
+<div class="line"><div>配線抵抗<strong id="res"></strong><small id="r0"></small></div>
+<div>側壁容量<strong id="cap"></strong><small id="c0"></small></div></div>
+</section><section><h2>各制約を満たす幅変更量</h2>
+<p>緑は許容範囲、縦線は現在の変更量です。</p>
+<div id="bars"></div><div class="line"><small>−30 nm</small><small>0</small><small>+30 nm</small></div>
+<div id="summary" aria-live="polite"></div></section></div>
+<section style="overflow:auto"><h2>制約判定と余裕</h2>
+<table><thead><tr><th>判定項目</th><th>初期値</th><th>変更後</th><th>要求</th><th>余裕</th><th>判定</th></tr></thead><tbody id="rows"></tbody></table>
+<p>設計GDRは元のGDSで判定。加工後の各最悪値は異なるコーナーで生じます。</p></section>
+<details><summary>根拠・モデル入力・GDS座標</summary><p id="source"></p>
+<p>未校正の矩形近似。R = ρL / (wh)、C = ε₀εᵣhL / (Pitch − w)。Via包囲はM1のみ。単位は nm、Ω、fF。範囲端の表示は丸めています。</p><pre id="params"></pre></details>
+</main>
+<script>
+const [base,sets]=DATA_HERE;
+const el=id=>document.getElementById(id),fmt=(x,n=1)=>x==null?'UNKNOWN':x.toFixed(n),
+ signed=x=>(x>0?'+':'')+Number(x.toFixed(3));
+const labels={GDR_width:'設計 GDR ・ 幅',GDR_space:'設計 GDR ・ 間隔',R_max:'最大配線抵抗',space:'最小配線間隔',enclosure:'最小 Via 包囲量'};
+el('meta').textContent=base.geometry.top+'  /  Pitch '+base.geometry.pitch+' nm  /  L1 未校正';
+el('overlay').innerHTML=sets.map((s,i)=>'<option value="'+i+'">'+(i?'比較':'基準')+' ±'+s.overlay+' nm</option>').join('');
+el('source').textContent=base.assumptions.evidence;
+el('params').textContent=JSON.stringify([base.model,base.geometry,base.assumptions],null,2);
+function draw(){
+ const s=sets[+el('overlay').value],d=+el('width').value,row=s.rows[d+30],b=base.baseline;
+ el('amount').textContent=signed(d)+' nm';
+ el('range').textContent='目標 '+fmt(row.target)+' nm （'+fmt(row.minimum)+' 〜 '+fmt(row.maximum)+' nm）';
+ el('res').textContent=fmt(row.R)+' Ω';el('cap').textContent=fmt(row.C,3)+' fF';
+ el('r0').textContent='初期 '+fmt(b.R)+' Ω';el('c0').textContent='初期 '+fmt(b.C,3)+' fF';
+ el('rows').innerHTML=Object.entries(row.rules).map(([k,r])=>{
+ const unit=k==='R_max'?' Ω':' nm';
+ return '<tr><td>'+labels[k]+unit+'</td><td>'+fmt(b.rules[k].value)+'</td><td>'+fmt(r.value)+'</td><td>'+r.sense+' '+r.limit+'</td><td>'+fmt(r.margin)+'</td><td class="'+r.status+'">'+r.status+'</td></tr>'}).join('');
+ const pos=x=>Math.max(0,Math.min(100,(x+30)*100/60));
+ el('bars').innerHTML=Object.entries(s.intervals_nm).map(([k,a])=>{
+ const l=a?pos(a[0]??-30):0,u=a?pos(a[1]??30):0;
+ const rule=!a?'成立不可':(a[0]==null?signed(a[1])+' nm 以下':signed(a[0])+' nm 以上');
+ return '<div class="line">'+labels[k]+'<b>'+rule+'</b></div><div class="track"><div class="bar" style="left:'+l+'%;width:'+(u-l)+'%"></div><div class="pin" style="left:'+pos(d)+'%"></div></div>'}).join('');
+ const f=s.feasible_nm;
+ el('summary').className=f?'ok':'';
+ el('summary').textContent=f?'全制約の成立範囲　'+f.map(signed).join(' 〜 ')+' nm':
+ '幅変更だけでは成立しません。'+[...s.fixed_failures.map(k=>labels[k]+' が違反'),...s.conflicts.map(pair=>pair.map(k=>labels[k]).join(' と ')+' が競合'),...(s.intervals_nm.enclosure?[]:['Via 端部の余裕不足'])].join('、');
+}
+el('width').oninput=el('overlay').onchange=draw;
+el('reset').onclick=()=>{el('width').value=el('overlay').value=0;draw()};draw();
+</script></html>
