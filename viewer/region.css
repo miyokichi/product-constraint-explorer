@@ -1,0 +1,355 @@
+#region-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 15px;
+  background: #edf5ff;
+  border-top: 1px solid #d7e7f8;
+  color: #1f477a;
+  font-size: 12px;
+}
+#region-summary > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+#region-coordinates {
+  font: 11px var(--mono);
+  color: #507299;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#region-summary .btn {
+  height: 30px;
+  color: var(--blue);
+  font-size: 12px;
+}
+#focus-region {
+  margin-left: auto;
+  padding: 0 7px;
+}
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#canvas {
+  position: relative;
+}
+#markers[aria-pressed="false"] {
+  color: #728097;
+}
+#list-page {
+  max-width: 148px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+  .tabs:has(#list-page:not([hidden])) {
+    gap: 9px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .tabs:has(#list-page:not([hidden])) {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding-bottom: 5px;
+  }
+  #list-page {
+    order: 6;
+  }
+  #region-summary .btn {
+    padding: 4px 7px;
+  }
+}
+#region-dialog {
+  width: 500px;
+  max-width: min(96vw, 1030px);
+  max-height: 95dvh;
+}
+#region-dialog.ready {
+  width: 1000px;
+}
+#region-dialog .topline {
+  padding: 10px 21px;
+}
+.region-info {
+  padding: 16px 21px 0;
+  display: flex;
+  gap: 6px 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  line-height: 1.5;
+}
+#region-file {
+  font: 600 14px var(--mono);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#region-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+#region-busy {
+  padding: 30px 22px 22px;
+}
+#region-busy progress {
+  width: 100%;
+  margin: 12px 0;
+  accent-color: var(--blue);
+}
+#region-dialog .end {
+  justify-content: flex-end;
+}
+#region-status {
+  flex: 1;
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 550;
+  color: #276449;
+  line-height: 1.6;
+}
+#region-status.error {
+  color: var(--danger);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#region-ui {
+  padding: 12px 21px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 294px;
+  gap: 24px;
+}
+#region-ui .region-tools {
+  min-height: 30px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#region-ui .region-tools strong {
+  font-size: 13px;
+}
+.region-tools .text-btn {
+  min-height: 28px;
+  font-size: 12px;
+  padding: 4px 6px;
+}
+.region-tools > div {
+  display: flex;
+  gap: 7px;
+}
+.region-map {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.region-stage {
+  position: relative;
+  background: #0d1b30;
+  color: #adcae9;
+  overflow: hidden;
+  border-radius: 8px;
+  flex: 1;
+  min-height: 320px;
+}
+#region-scale,
+#region-pos {
+  position: absolute;
+  left: 10px;
+  font: 11px var(--mono);
+  background: #0d1b30d9;
+  padding: 4px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+#region-scale {
+  top: 10px;
+}
+#region-pos {
+  bottom: 10px;
+}
+#region-pos:empty {
+  display: none;
+}
+#region-map {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.region-labels {
+  display: flex;
+  align-items: center;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+}
+.region-labels span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.region-labels span:before {
+  content: "";
+  display: block;
+  width: 11px;
+  height: 10px;
+  border: 2px solid #e7a01f;
+  background: #fff4d8;
+  border-radius: 2px;
+}
+.region-labels span + span:before {
+  border: 1px solid #238ab1;
+  background: #50cbdc;
+}
+#region-dialog p.region-help {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #637792;
+}
+.region-restore {
+  display: flex;
+  align-items: center;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+}
+.region-restore .text-btn {
+  font-size: 12px;
+  padding: 0;
+}
+#region-replay-note {
+  font-size: 12px;
+  color: #285b8c;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.region-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.region-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+}
+.region-controls label {
+  display: grid;
+  gap: 4px;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12px;
+}
+.region-controls input[type="number"],
+.region-controls select {
+  height: 33px;
+  width: 100%;
+  padding: 0 8px;
+  background: white;
+  border: 1px solid #ccd8e6;
+  border-radius: 5px;
+  color: var(--ink);
+  font: 13px var(--mono);
+}
+.region-controls #region-unit {
+  width: auto;
+  height: 28px;
+}
+.region-quick {
+  display: flex;
+  gap: 9px;
+  margin-top: 2px;
+}
+.region-quick .btn {
+  height: 30px;
+  flex: 1;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.region-quick button:first-child {
+  flex: 1.6;
+}
+#region-layers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  align-content: start;
+  min-height: 70px;
+  height: 88px;
+  overflow: auto;
+  background: #f6f8fb;
+  border: 1px solid #e1e7ef;
+  border-radius: 7px;
+  padding: 6px;
+}
+#region-layers label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: #233a53;
+  font: 12px var(--mono);
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+#region-layers input {
+  margin: 0;
+  accent-color: var(--blue);
+}
+#region-dialog .end .btn {
+  flex-shrink: 0;
+}
+@media (max-width: 790px) {
+  #region-ui {
+    grid-template-columns: 1fr;
+    padding: 10px 13px 14px;
+    gap: 14px;
+  }
+  .region-stage {
+    flex: none;
+    min-height: 0;
+    height: clamp(184px, 38vh, 370px);
+  }
+  #region-dialog .topline,
+  #region-dialog .end {
+    padding: 8px 13px;
+  }
+  .region-info {
+    padding: 10px 13px 0;
+  }
+  #region-dialog .end {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #region-status {
+    flex-basis: 100%;
+    font-size: 11.5px;
+  }
+  .region-tools > div {
+    gap: 3px;
+  }
+  .region-map {
+    gap: 6px;
+  }
+  #region-dialog .topline {
+    min-height: 44px;
+  }
+  #region-summary {
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+}

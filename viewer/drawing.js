@@ -31,6 +31,8 @@ const Drawing = (() => {
   }
 
   function create(svg, notify) {
+    const scene = document.getElementById("scene"),
+      ctx = scene.getContext("2d");
     let W = 1,
       H = 1,
       scale = 1,
@@ -252,8 +254,7 @@ const Drawing = (() => {
       const mapIdx = new Map([...palette.keys()].map((k, i) => [k, i]));
       for (const s of sorted) {
         const q = scan.singles[s.index],
-          sel = ids.includes(s.index),
-          col = palette.get(s.layer);
+          sel = ids.includes(s.index);
         let box = s.box;
         if (view === "typ" && q.boxes) box = q.boxes.typ;
         if (view === "worst" && q.boxes) {
@@ -264,8 +265,40 @@ const Drawing = (() => {
         const screen = toBox(box),
           [x, y, u, v] = screen;
         if (x > W || y > H || u < 0 || v < 0) continue;
-        const vertices = s.rect ? boxPoints(box) : s.points;
-        drawn.push({ shape: s, box, vertices });
+        drawn.push({ shape: s, box, vertices: s.rect ? null : s.points, screen, sel });
+      }
+      // Canvas handles dense background geometry in a single layer. Hit testing
+      // still uses the original coordinates. Selected shapes stay in SVG.
+      const dense = drawn.length > 300;
+      scene.hidden = !dense;
+      if (dense) {
+        const dpi = Math.min(devicePixelRatio || 1, 2);
+        scene.width = Math.round(W * dpi);
+        scene.height = Math.round(H * dpi);
+        ctx.scale(dpi, dpi);
+      }
+      for (const { shape: s, box, vertices, screen, sel } of drawn) {
+        const [x, y, u, v] = screen,
+          col = palette.get(s.layer);
+        if (dense && !sel) {
+          ctx.strokeStyle = ctx.fillStyle = col;
+          const via = s.role === "V1";
+          const thin = u - x < 4 || v - y < 4;
+          ctx.globalAlpha = via ? 0.95 : thin ? 0.62 : 0.28;
+          if (s.rect) ctx.fillRect(x, y, Math.max(0.8, u - x), Math.max(0.8, v - y));
+          else {
+            ctx.beginPath();
+            for (const p of vertices) ctx.lineTo(...toXY(p));
+            ctx.closePath();
+            ctx.fill("evenodd");
+          }
+          if (!thin) {
+            ctx.globalAlpha = 0.92;
+            if (s.rect) ctx.strokeRect(x, y, u - x, v - y);
+            else ctx.stroke();
+          }
+          continue;
+        }
         const attr = s.rect
           ? `rect ${rectAttr(screen)}`
           : `polygon points="${vertices
@@ -322,10 +355,23 @@ const Drawing = (() => {
         }
       }
       let warnings = "";
+      if (state.area) {
+        const [l, b, r, t] = toBox(state.area);
+        const size = Math.min(r - l, t - b);
+        if (size > 1)
+          notes += `<rect ${rectAttr([l, b, r, t])} stroke="#ffc763" stroke-dasharray="6 5" stroke-opacity=".8" fill="none"/>`;
+      }
       for (const [key, n] of marks) {
         const item = shapes[key];
         if (!states.has(key) || (!item.role && shapes.length > 55)) continue;
         const [x, y, u, v] = toBox(states.get(key));
+        if (Math.min(u - x, v - y) < 9 || dense) {
+          const px = u - 2,
+            py = y + Math.min(3, (v - y) / 2);
+          if (u - x > 6 && px > 0 && py > 0 && px < W && py < H)
+            warnings += `<circle data-warning="${n}" cx="${px}" cy="${py}" r="2.1" fill="#ff7765" stroke="#431f30" stroke-width=".6" style="cursor:pointer"/>`;
+          continue;
+        }
         const via = item.role === "V1",
           px = via ? u + 3 : u - 12,
           py = via ? y - 3 : (y + v) / 2;
@@ -434,6 +480,14 @@ const Drawing = (() => {
       const [x, y, u, v] = toBox(s.box);
       return x < W - 12 && y < H - 12 && u > 12 && v > 12;
     }
+    function fitArea(area) {
+      fit([{ box: area }], true);
+      redraw();
+    }
+    function isSmall(shape) {
+      const s = toBox(shape.box);
+      return Math.min(s[2] - s[0], s[3] - s[1]) < 7;
+    }
     new ResizeObserver(() => {
       if (last && (W !== svg.clientWidth || H !== svg.clientHeight)) {
         fit(last.shapes);
@@ -441,7 +495,7 @@ const Drawing = (() => {
       }
     }).observe(svg);
     const itemsAt = (point) => hits(toXY(point)).map((o) => o.shape.index);
-    return { fit, zoom, pan, render, fitSelection, isVisible, itemsAt };
+    return { fit, zoom, pan, render, fitSelection, fitArea, isSmall, isVisible, itemsAt };
   }
   return { create, colors, others, inside };
 })();

@@ -269,7 +269,15 @@ const Analysis = (() => {
     };
   }
 
-  function pair(first, second, profile, others = []) {
+  function covered(scope, box, layer) {
+    if (!scope?.partial) return true;
+    return (
+      !!layer &&
+      (!scope.layers || scope.layers.includes(layer)) &&
+      box.every((x, i) => (i < 2 ? scope.box_nm[i] <= x : scope.box_nm[i] >= x))
+    );
+  }
+  function pair(first, second, profile, others = [], scope = null) {
     // For enclosure the metal is always A, independent of click order.
     let a = first,
       b = second;
@@ -318,6 +326,12 @@ const Analysis = (() => {
           s.role === "V1" && geometry(s.box, a.shape.box).area > 0 && geometry(s.box, b.shape.box).area > 0,
       );
       if (bridge) result.capReason = "両導体に重なるViaがあります。導体間容量は接続関係の確認が必要です。";
+      else if (
+        !covered(scope, a.shape.box, profile.layers.V1.layer) &&
+        !covered(scope, b.shape.box, profile.layers.V1.layer)
+      )
+        result.capReason =
+          "抽出範囲外に両導体をつなぐ Via がある可能性があります。Via 層と配線全体を含めてください。";
       else if (range.area.high > 0) {
         const k = EPS0 * model.epsilon;
         result.capacitance = interval(
@@ -382,7 +396,7 @@ const Analysis = (() => {
     };
   }
 
-  function scan(shapes, profile) {
+  function scan(shapes, profile, scope = null) {
     const singles = shapes.map((s) => single(s, profile));
     const issues = [];
     let total = 0,
@@ -398,44 +412,104 @@ const Analysis = (() => {
       }
     };
     singles.forEach((s, i) => count(s, [i]));
-    // Bound automatic pair work. Individual selections are always available.
     const mapped = singles.filter((s) => s.model);
-    const limited = mapped.length > 300;
-    if (!limited) {
-      for (let i = 0; i < mapped.length; i++) {
-        const a = mapped[i];
-        if (a.via) {
-          for (const role of ["M1", "M2"]) {
-            if (!profile.layers[role].layer) continue;
-            const candidates = mapped.filter(
-              (s) => s.shape.role === role && geometry(s.shape.box, a.shape.box).area > 0,
-            );
-            if (candidates.length !== 1) {
-              issues.push({
-                label: role + (candidates.length ? " の接続先が複数" : " の接続先なし"),
-                stage: "接続確認",
-                state: "UNKNOWN",
-                indices: [a.shape.index],
-              });
-              unknown++;
-            } else {
-              const b = candidates[0];
-              count(pair(b, a, profile), [b.shape.index, a.shape.index]);
-            }
-          }
+    const byRole = new Map(ROLES.map((role) => [role, mapped.filter((s) => s.shape.role === role)]));
+    // Sweep over the union of the drawn and maximum processed boxes. A gap
+    // larger than both limits on just one axis proves both spacing checks pass.
+    // Only nearby pairs require a Euclidean distance. Do not build a pair graph.
+    let omitted = 0;
+    const maxStoredSpacing = 20000;
+    let savedSpacing = 0;
+    function checkSpacing(a, b, limit, stage, i, j) {
+      if (!limit) return;
+      const dx = Math.max(0, a[0] - b[2], b[0] - a[2]),
+        dy = Math.max(0, a[1] - b[3], b[1] - a[3]);
+      if (dx >= limit + 1e-8 || dy >= limit + 1e-8) return;
+      const distance = dx || dy ? Math.hypot(clean(dx), clean(dy)) : 0;
+      if (distance >= limit || Math.abs(distance - limit) < 1e-10) return;
+      if (savedSpacing >= maxStoredSpacing) {
+        omitted++;
+        return;
+      }
+      const label = stage === "GDR" ? "設計間隔" : "最小間隔";
+      issues.push({ ...rule(label, distance, limit, "nm", true, stage), indices: i < j ? [i, j] : [j, i] });
+      savedSpacing++;
+    }
+    for (const members of byRole.values()) {
+      const items = [];
+      let processed = 0;
+      for (const s of members) {
+        if (!s.shape.rect) continue;
+        const box = s.shape.box,
+          high = s.boxes?.high;
+        if (high) processed++;
+        const bound = high ? box.map((v, i) => (i < 2 ? Math.min(v, high[i]) : Math.max(v, high[i]))) : box;
+        items.push({ index: s.shape.index, box, high, bound });
+      }
+      const n = items.length;
+      if (n < 2) continue;
+      total += (n * (n - 1) + processed * (processed - 1)) / 2;
+      const { gdrSpace, minSpace } = members[0].model;
+      const distance = Math.max(gdrSpace, minSpace) + 1e-8;
+      const span = [0, 1].map((k) => {
+        let min = Infinity,
+          max = -Infinity,
+          sum = 0;
+        for (const { bound: b } of items) {
+          min = Math.min(min, b[k]);
+          max = Math.max(max, b[k + 2]);
+          sum += b[k + 2] - b[k] + distance;
         }
-        for (let j = i + 1; j < mapped.length; j++) {
-          const b = mapped[j];
-          if (a.shape.layer === b.shape.layer && a.shape.rect && b.shape.rect) {
-            const comparison = pair(a, b, profile);
-            // Missing corners are already reported for the individual shapes.
-            count({ rules: comparison.rules }, [a.shape.index, b.shape.index]);
-          }
+        return sum / (max - min + distance);
+      });
+      const axis = span[0] <= span[1] ? 0 : 1,
+        other = 1 - axis;
+      items.sort((a, b) => a.bound[axis] - b.bound[axis]);
+      for (let i = 0; i < n - 1; i++) {
+        const a = items[i];
+        for (let j = i + 1; j < n; j++) {
+          const b = items[j];
+          if (b.bound[axis] - a.bound[axis + 2] > distance) break;
+          if (
+            b.bound[other] - a.bound[other + 2] > distance ||
+            a.bound[other] - b.bound[other + 2] > distance
+          )
+            continue;
+          checkSpacing(a.box, b.box, gdrSpace, "GDR", a.index, b.index);
+          if (a.high && b.high) checkSpacing(a.high, b.high, minSpace, "加工後", a.index, b.index);
+        }
+      }
+    }
+
+    for (const via of byRole.get("V1")) {
+      for (const role of ["M1", "M2"]) {
+        const layer = profile.layers[role].layer;
+        if (!layer) continue;
+        const v = via.shape.box;
+        const candidates = [];
+        for (const s of byRole.get(role)) {
+          const b = s.shape.box;
+          if (b[0] < v[2] && b[1] < v[3] && b[2] > v[0] && b[3] > v[1]) candidates.push(s);
+          if (candidates.length === 2) break;
+        }
+        if (candidates.length !== 1) {
+          const missing =
+            scope?.partial && !covered(scope, v, layer) ? " との接続は範囲外を含め要確認" : " の接続先なし";
+          issues.push({
+            label: role + (candidates.length ? " の接続先が複数" : missing),
+            stage: "接続確認",
+            state: "UNKNOWN",
+            indices: [via.shape.index],
+          });
+          unknown++;
+        } else {
+          const conductor = candidates[0];
+          count(pair(conductor, via, profile), [conductor.shape.index, via.shape.index]);
         }
       }
     }
     issues.sort((a, b) => Number(a.state === "UNKNOWN") - Number(b.state === "UNKNOWN"));
-    return { singles, issues, total, unknown, limited };
+    return { singles, issues, total, unknown, omitted };
   }
 
   return {

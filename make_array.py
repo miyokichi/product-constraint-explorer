@@ -5,7 +5,7 @@ from pathlib import Path
 from engine import db
 
 
-def make(path):
+def make(path, repeats=1):
     layout = db.Layout()
     layout.dbu = 0.0005
     top = layout.create_cell("PCE_ARRAY")
@@ -40,10 +40,24 @@ def make(path):
     place(upper)
     for x, y in [(225, 155), (995, 155), (615, 400), (1385, 585), (225, 835), (995, 835)]:
         place(via, x, y)
+    if repeats > 1:
+        grid = layout.create_cell("PCE_LARGE")
+        grid.insert(
+            db.CellInstArray(
+                top.cell_index(),
+                db.Trans(),
+                db.Vector(4000, 0),
+                db.Vector(0, 2800),
+                repeats,
+                repeats,
+            )
+        )
     options = db.SaveLayoutOptions()
     options.gds2_write_timestamps = False
     layout.write(str(path), options)
 
 
 if __name__ == "__main__":
-    make(Path(__file__).resolve().parent / "data" / "array" / "crossbar.gds")
+    folder = Path(__file__).resolve().parent / "data" / "array"
+    make(folder / "crossbar.gds")
+    make(folder / "large-array.gds", 1024)

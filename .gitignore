@@ -11,6 +11,7 @@ local/
 *.oas
 *.gds
 !data/array/crossbar.gds
+!data/array/large-array.gds
 !demo.gds
 !data/sky130/sky130_fd_sc_hd__inv_1.gds
 !data/sky130/sky130_fd_sc_hd__nand2_1.gds

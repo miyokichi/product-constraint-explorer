@@ -72,6 +72,12 @@ def check_project(log):
     if not result.wasSuccessful() or result.testsRun < 8:
         raise RuntimeError("PCE tests failed")
     check_layouts(log)
+    far = read_layout(
+        root / "data" / "array" / "large-array.gds", region=[2046000, 1432200, 2047640, 1433200]
+    )
+    if len(far["shapes"]) != 15 or far["top"] != "PCE_LARGE":
+        raise RuntimeError("Large GDS region test failed")
+    print("READ OK large-array.gds far corner 15 shapes", file=log)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         run.main(["demo.gds", "demo.json", "--html", str(out / "demo.html")])
@@ -80,7 +86,15 @@ def check_project(log):
         raise ValueError("Expected a spacing/enclosure conflict")
     (out / "result.json").write_text(buf.getvalue(), encoding="utf-8")
     source = os.environ.get("PCE_SOURCE")
-    custom = read_layout(Path(source)) if source else None
+    custom = read_layout(Path(source), auto_region=True) if source else None
+    if custom and "region" in custom:
+        print(
+            "Initial region (nm)",
+            custom["region"]["box_nm"],
+            len(custom["shapes"]),
+            "shapes",
+            file=log,
+        )
     build(out / ("PCE-local.html" if custom else "PCE.html"), custom)
     print("PASS: PCE tests, 3 SKY130 cells, click inspector and demo report", file=log)
 

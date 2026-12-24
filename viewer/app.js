@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id);
-  const { examples, license } = JSON.parse($("pce-data").textContent);
+  const { examples, license, largeSample, largeDigest } = JSON.parse($("pce-data").textContent);
   const demoPreset = examples.findLast((ex) => ex.name === "crossbar.gds" && ex.top === "PCE_ARRAY").profile;
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const escape = (x) =>
@@ -46,22 +46,27 @@
     hits = [],
     activePoint = null;
   let filter = "all",
+    listPage = 0,
+    markers = true,
     draft = null,
     resume = null,
     criterion = "enclosure";
   const inspector = document.querySelector(".inspector");
   const edits = new Map();
   const viewer = Drawing.create($("canvas"), onCanvas);
+  const regions = RegionPicker.create(openRegion, largeDigest);
   const selected = () => [scan.singles[a], mode === "pair" ? scan.singles[b] : null].filter(Boolean);
   const getPair = () =>
-    mode === "pair" && b !== null ? Analysis.pair(scan.singles[a], scan.singles[b], profile, shapes) : null;
+    mode === "pair" && b !== null
+      ? Analysis.pair(scan.singles[a], scan.singles[b], profile, shapes, layout.region)
+      : null;
   const roleName = (s) => (s.role === "V1" ? "Via" : s.role ? "配線" : s.rect ? "矩形" : "多角形");
   const nameAndLayer = (s) => s.id + "  ·  " + s.layer;
   const dirty = () => JSON.stringify(profile) !== JSON.stringify(layout.profile);
 
   function compute() {
     shapes = Analysis.prepare(layout.shapes, profile);
-    scan = Analysis.scan(shapes, profile);
+    scan = Analysis.scan(shapes, profile, layout.region);
     palette = new Map();
     for (const s of shapes)
       if (!palette.has(s.layer))
@@ -71,36 +76,89 @@
     const next = examples[index];
     if (next.profile) Analysis.validateProfile(next.profile);
     layout = next;
-    profile = clone(edits.get(layout) ?? layout.profile);
+    profile = clone(edits.has(layout) ? edits.get(layout) : layout.profile);
     criterion = "enclosure";
     onCanvas.last = null;
     view = "design";
     mode = "single";
     filter = "all";
+    listPage = 0;
     hits = [];
     activePoint = null;
     hidden.clear();
     compute();
     a =
-      layout.top === "PCE_ARRAY"
+      layout.top === "PCE_ARRAY" || layout.top === "PCE_LARGE"
         ? (shapes.find((s) => s.id === "M1-02")?.index ?? 0)
         : (shapes.find((s) => s.role === "M1")?.index ??
           shapes.find((s) => s.layer === "68/20" && s.rect)?.index ??
           0);
     b = null;
     list = profile && scan.issues.length ? "issues" : "objects";
-    $("dataset").innerHTML = examples
-      .map((ex, i) => `<option value="${i}">${escape(cleanName(ex))}</option>`)
-      .join("");
+    $("dataset").innerHTML =
+      examples.map((ex, i) => `<option value="${i}">${escape(cleanName(ex))}</option>`).join("") +
+      '<option value="demo-area">大規模デモ · 約1,573万図形</option>';
     $("dataset").value = String(index);
     $("dataset").title = layout.name;
     $("origin").textContent = layout.top + "  ·  " + fmt(layout.dbu, 6) + " nm/DBU";
     $("origin").title = layout.name + " / " + layout.reader;
+    const area = layout.region;
+    $("region-summary").hidden = !area;
+    if (area) {
+      $("change-region").hidden = !layout.indexLayers;
+      const [x, y, u, v] = area.box_nm;
+      const of = area.expanded ? " / " + area.expanded.toLocaleString("ja-JP") : "";
+      $("region-count").textContent =
+        shapes.length.toLocaleString("ja-JP") +
+        of +
+        " 図形　" +
+        (area.automatic ? "自動抽出範囲のみ判定" : area.partial ? "抽出範囲内のみ判定" : "全図形");
+      $("region-coordinates").textContent =
+        `X ${fmt(x, 5)} 〜 ${fmt(u, 5)}　Y ${fmt(y, 5)} 〜 ${fmt(v, 5)} nm`;
+      $("region-coordinates").title = $("region-coordinates").textContent;
+    }
     $("cursor").textContent = "X —   Y — nm";
     $("list").scrollTop = 0;
     inspector.scrollTop = 0;
     viewer.fit(shapes);
     render();
+    if (
+      area &&
+      area.partial &&
+      shapes.some((s) => Analysis.size(s.box).some((v, i) => v > 6 * (area.box_nm[i + 2] - area.box_nm[i])))
+    )
+      viewer.fitArea(area.box_nm);
+  }
+  function openRegion(result, { sample, previous, isChange, layers, snapshot }) {
+    result.indexLayers = layers;
+    result.profile = isChange
+      ? clone(previous.profile)
+      : sample || result.digest === largeDigest
+        ? clone(demoPreset)
+        : null;
+    // A new window retains the current file's process edits, including mappings
+    // to layers absent from this particular window. Never reuse another file's.
+    if (isChange && edits.has(previous)) edits.set(result, edits.get(previous));
+    if (snapshot) edits.set(result, clone(snapshot.profile));
+    const slot = previous ? examples.indexOf(previous) : -1;
+    if (slot >= 0) {
+      edits.delete(previous);
+      examples[slot] = result;
+    } else examples.push(result);
+    openExample(slot >= 0 ? slot : examples.length - 1);
+    if (snapshot) {
+      const saved = savedView(snapshot, profile);
+      if (saved) updateProfile(profile, saved);
+      toast(
+        saved
+          ? "保存した範囲と選択位置を復元し、再計算しました。"
+          : "範囲と工程設定を復元しました。選択位置を確認してください。",
+      );
+      return;
+    }
+    toast(
+      `${result.shapes.length} 図形を読み込みました。${result.region.partial ? "判定は抽出範囲内のみです。" : ""}`,
+    );
   }
   function preferredPartner(i) {
     const s = shapes[i];
@@ -165,7 +223,8 @@
     activePoint = null;
     for (const i of indices) hidden.delete(shapes[i].layer);
     render();
-    if (indices.some((i) => !viewer.isVisible(shapes[i]))) viewer.fitSelection(indices.map((i) => shapes[i]));
+    if (indices.some((i) => !viewer.isVisible(shapes[i]) || viewer.isSmall(shapes[i])))
+      viewer.fitSelection(indices.map((i) => shapes[i]));
     if (window.innerWidth < 926) $("selected").scrollIntoView({ block: "center" });
   }
 
@@ -276,7 +335,8 @@
       pair,
       hidden,
       colors: palette,
-      marks,
+      marks: markers ? marks : [],
+      area: layout.region?.partial ? layout.region.box_nm : null,
       criterion,
       point: activePoint,
     });
@@ -310,13 +370,30 @@
       const path = shapes[a].path.map(escape).join("  /  ");
       detail = `<div class="hint">${pair ? (b === null ? "2つ目の図形をクリックしてください" : shapes[a].layer === shapes[b].layer ? "同層の間隔を比較中" : "A と B の加工後の関係を比較中") : roleName(shapes[a]) + "　" + path + "　·　" + dims(shapes[a].box) + " nm"}</div>`;
     }
-    $("selected").innerHTML =
-      `<div class="pick">${field(a, "A")}${pair ? icon("compare") + field(b, "B") : ""}</div>${detail}`;
+    // Keep long option lists alive while the selection moves over one layout.
+    const signature = mode + (b === null ? "-noB" : "");
+    if (renderSelection.source === shapes && renderSelection.signature === signature) {
+      for (const [slot, index] of [
+        ["A", a],
+        ["B", b],
+      ]) {
+        const el = $("pick-" + slot);
+        if (!el || index === null) continue;
+        el.value = String(index);
+        el.previousElementSibling.style.setProperty("--swatch", palette.get(shapes[index].layer));
+      }
+      $("selected").lastElementChild.outerHTML = detail;
+    } else {
+      $("selected").innerHTML =
+        `<div class="pick">${field(a, "A")}${pair ? icon("compare") + field(b, "B") : ""}</div>${detail}`;
+      renderSelection.source = shapes;
+      renderSelection.signature = signature;
+    }
   }
   function renderList() {
     selectPress("list-tabs", "list", list);
     const fails = scan.issues.filter((r) => r.state === "FAIL").length;
-    $("issue-count").textContent = scan.issues.length;
+    $("issue-count").textContent = scan.issues.length + scan.omitted;
     $("issue-count").className = fails ? "red" : "";
     $("shape-count").textContent = shapes.length;
     const layers = [...palette.keys()];
@@ -338,13 +415,28 @@
       `<tr data-row="${indices.join(",")}" data-stage="${rule?.stage || ""}" data-metric="${rule?.unit === "nm²" ? "area" : "enclosure"}" class="${indices.length === track.length && indices.every((i) => track.includes(i)) ? "viewing" : ""}" tabindex="0">`;
     let rows = "",
       header = "";
-    let shown = 0;
+    const pageSize = 100;
+    const filtered =
+      list === "issues"
+        ? scan.issues.filter((item) => filter === "all" || filter === item.stage || filter === item.state)
+        : shapes.filter((s) => filter === "all" || s.layer === filter);
+    const pages = Math.ceil(filtered.length / pageSize);
+    listPage = Math.min(listPage, Math.max(0, pages - 1));
+    const page = $("list-page");
+    page.hidden = pages <= 1;
+    if (pages > 1) {
+      page.innerHTML = Array.from(
+        { length: pages },
+        (_, i) =>
+          `<option value="${i}">${i * pageSize + 1} 〜 ${Math.min((i + 1) * pageSize, filtered.length)}</option>`,
+      ).join("");
+      page.value = String(listPage);
+    }
+    const entries = filtered.slice(listPage * pageSize, (listPage + 1) * pageSize);
     if (list === "issues") {
       header =
         '<th>判定項目</th><th class="left">対象図形</th><th>実値</th><th class="compact">要求</th><th>余裕</th><th></th>';
-      for (const item of scan.issues) {
-        if (filter !== "all" && filter !== item.stage && filter !== item.state) continue;
-        if (++shown > 300) continue;
+      for (const item of entries) {
         const { state, indices } = item;
         const ids = indices.map((i) => escape(shapes[i].id)).join(" / ");
         rows +=
@@ -357,8 +449,7 @@
     } else {
       header =
         '<th>図形ID</th><th class="left">レイヤー</th><th>設計 X × Y</th><th class="compact">抵抗</th><th></th>';
-      for (const s of shapes) {
-        if (filter !== "all" && s.layer !== filter) continue;
+      for (const s of entries) {
         const r = scan.singles[s.index];
         rows +=
           rowStart([s.index]) +
@@ -368,10 +459,11 @@
     }
     const prev = $("list").scrollTop;
     $("list").innerHTML =
-      (scan.limited
-        ? info("300図形を超えたため自動判定は単層のみです。比較する2図形を直接選択できます。")
+      (scan.omitted
+        ? info(
+            `間隔違反の詳細は2万件まで保存します。画面と JSON で ${scan.omitted.toLocaleString("ja-JP")} 件を省略しました。範囲を絞ってください。`,
+          )
         : "") +
-      (shown > 300 ? info("最初の300件を表示しています。全件は結果 JSON で確認できます。") : "") +
       (rows
         ? `<table><thead><tr>${header}</tr></thead><tbody>${rows}</tbody></table>`
         : `<div class="empty">${filter === "all" ? "このモデルで判定した範囲に懸念点はありません" : "該当項目がありません"}</div>`);
@@ -782,7 +874,11 @@
    <p>ドラッグで移動、ホイールまたは ＋ / − でズーム。F で全体、Z で選択にズーム。重なった図形は選択欄の候補ボタンで切り替えられます。2レイヤーでは A を固定し、クリックで B を選びます。同層の図形を2つ選ぶと間隔を確認できます。</p>
    <p>最悪条件では単層は最小寸法、配線と Via は包囲量最小、異層の配線は重なり最小、同層は間隔最小を表示します。白破線は元の設計です。断面図は最悪辺の位置関係を示す模式図です。</p>
    <h3>手元のGDSを開く</h3>
-   <p>ボタンまたはドロップで 8 MiB・4,000 要素以内の小さな GDS を開けます。ファイルはこの端末内で処理します。加工条件のないデータでは「工程設定」でレイヤーを割り当てます。変更はメモリ内のみです。「結果を保存」で工程設定を含む JSON を保存できます。</p>
+   <p>ボタンまたはドロップで GDS を開きます。大きなファイルや配列は端末内で索引を作成します。ファイル一覧の「大規模デモ」でも試せます。</p>
+   <p>配置マップをドラッグするか、左下の座標と幅・高さを入力して「この範囲を開く」を押します。1回の抽出は最大 4,000 図形・80,000 頂点です。「範囲を変更」で同じ索引から別の場所を取り出せます。</p>
+   <p>「結果を保存」で作成した JSON は同じ GDS の範囲選択画面で読み込めます。元の範囲、工程設定と選択位置を復元し、計算をやり直します。</p>
+   <p>外接枠が触れる図形を切断せずに取得します。配線の抵抗は図形の全長を使用します。範囲外や対象外レイヤーとの間隔、接続、制約は判定できません。</p>
+   <p>加工条件のないデータでは「工程設定」でレイヤーを割り当てます。変更はメモリ内のみです。「結果を保存」で工程設定と範囲を含む JSON を保存できます。</p>
    <p>同じ GDS を開いて「工程設定」から結果 JSON を読み込むと、選択図形、クリック座標、表示条件を復元して再計算できます。</p>
    <p>抵抗と重なりの評価は矩形が対象です。自動の Via 関係は設計上1つだけ重なる配線を選びます。接続抽出や実製品の保証には使用できません。モデルは未校正です。</p>
    <h3>データとライセンス</h3>
@@ -795,8 +891,10 @@
   // are recomputed, and shape references survive changes to layer assignments.
   function savedView(data, p) {
     if (
-      !layout.digest ||
-      data.gds?.sha256 !== layout.digest ||
+      !(
+        (layout.digest && data.gds?.sha256 === layout.digest) ||
+        (layout.fingerprint && data.gds?.fingerprint === layout.fingerprint)
+      ) ||
       data.gds?.top !== layout.top ||
       data.version !== "PCE-L1/2.0" ||
       !Array.isArray(data.selection) ||
@@ -845,7 +943,7 @@
     if ((!profile || result) && !initial) {
       for (const r of Analysis.ROLES) draft.layers[r].layer = null;
     }
-    const layers = [...palette.keys()];
+    const layers = layout.indexLayers || [...palette.keys()];
     const html = [];
     for (const type of ["layers", "pairs"])
       for (const [key, record] of Object.entries(draft[type])) {
@@ -882,7 +980,7 @@
       const f = e.target.files[0];
       if (!f) return;
       try {
-        if (f.size > 2e6) throw Error("2 MB 以下の JSON を選択してください");
+        if (f.size > 32 * 1024 * 1024) throw Error("32 MiB 以下の JSON を選択してください");
         const data = JSON.parse(await f.text());
         const result = data?.version === "PCE-L1/2.0" ? data : null;
         const p = result?.profile === null ? null : Analysis.validateProfile(result ? result.profile : data);
@@ -954,6 +1052,8 @@
       gds: {
         file: layout.name,
         sha256: layout.digest || null,
+        fingerprint: layout.fingerprint || null,
+        region: layout.region || null,
         reader: layout.reader,
         dbu_nm: layout.dbu,
         top: layout.top,
@@ -969,7 +1069,14 @@
       relationship: pair,
       width_window_nm: Analysis.widthWindow(pair, scan.singles),
       issues: scan.issues.map((r) => ({ ...r, ids: r.indices.map((i) => shapes[i].id) })),
-      coverage: { rules: scan.total, unknown: scan.unknown, autoPairs: !scan.limited },
+      coverage: {
+        rules: scan.total,
+        unknown: scan.unknown,
+        autoPairs: true,
+        omittedSpacingIssues: scan.omitted,
+        scope: layout.region?.partial ? "selected_region" : "layout",
+        loaded: shapes.length,
+      },
       validity:
         "Uniform rectangular wires, rectangular vias, independent CD and relative overlay bounds. No net extraction.",
     };
@@ -985,7 +1092,7 @@
   async function importGds(file) {
     if (!file) return;
     try {
-      if (file.size > GdsReader.MAX_BYTES) throw Error("8 MiB 以下の小規模GDSを選択してください。");
+      if (file.size > 256 * 1024) return regions.open(file);
       const buf = await file.arrayBuffer();
       const item = GdsReader.read(buf, file.name);
       if (window.crypto?.subtle) {
@@ -998,11 +1105,24 @@
       openExample(examples.length - 1);
       toast(`${file.name}　${item.shapes.length} 図形を読み込みました`);
     } catch (err) {
+      if (err.needsIndex) return regions.open(file);
       modal("GDSを開けません", `<p>${escape(err.message)}</p><p>現在のレイアウトはそのままです。</p>`);
     }
   }
 
-  $("dataset").onchange = (e) => openExample(+e.target.value);
+  $("dataset").onchange = (e) => {
+    if (e.target.value !== "demo-area") return openExample(+e.target.value);
+    e.target.value = String(examples.indexOf(layout));
+    const bytes = Uint8Array.from(atob(largeSample), (c) => c.charCodeAt(0));
+    regions.open(new File([bytes], "large-array.gds"), true);
+  };
+  $("change-region").onclick = () => regions.reopen(layout);
+  $("focus-region").onclick = () => viewer.fitArea(layout.region.box_nm);
+  $("markers").onclick = () => {
+    markers = !markers;
+    $("markers").setAttribute("aria-pressed", String(markers));
+    renderCanvas();
+  };
   $("open").onclick = () => $("import").click();
   $("import").onchange = (e) => {
     importGds(e.target.files[0]);
@@ -1071,11 +1191,18 @@
     if (!el) return;
     list = el.dataset.list;
     filter = "all";
+    listPage = 0;
     $("list").scrollTop = 0;
     renderList();
   };
   $("filter").onchange = (e) => {
     filter = e.target.value;
+    listPage = 0;
+    $("list").scrollTop = 0;
+    renderList();
+  };
+  $("list-page").onchange = (e) => {
+    listPage = +e.target.value;
     $("list").scrollTop = 0;
     renderList();
   };
@@ -1105,7 +1232,7 @@
       el.setCustomValidity(error.message);
       return;
     }
-    scan = Analysis.scan(shapes, profile);
+    scan = Analysis.scan(shapes, profile, layout.region);
     render(true);
   };
   $("parameters").onfocusout = (e) => {
@@ -1150,6 +1277,7 @@
   document.addEventListener("keydown", (e) => {
     if (
       $("dialog").open ||
+      regions.isOpen() ||
       e.ctrlKey ||
       e.altKey ||
       e.metaKey ||
@@ -1176,7 +1304,7 @@
   });
   document.addEventListener("dragover", (e) => {
     e.preventDefault();
-    if (!$("dialog").open) $("drop").hidden = false;
+    if (!$("dialog").open && !regions.isOpen()) $("drop").hidden = false;
   });
   document.addEventListener("dragleave", (e) => {
     if (!e.relatedTarget) $("drop").hidden = true;
@@ -1184,7 +1312,7 @@
   document.addEventListener("drop", (e) => {
     e.preventDefault();
     $("drop").hidden = true;
-    if (!$("dialog").open) importGds(e.dataTransfer.files[0]);
+    if (!$("dialog").open && !regions.isOpen()) importGds(e.dataTransfer.files[0]);
   });
   try {
     openExample(0);

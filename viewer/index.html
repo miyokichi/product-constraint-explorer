@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>PCE | Product Constraint Explorer</title>
 <style>
 {{style.css}}
+{{region.css}}
 </style>
 </head>
 <body>
@@ -62,11 +63,18 @@
      <button data-view="worst">最悪条件</button>
     </div>
    </div>
+   <div id="region-summary" hidden>
+     <div><strong id="region-count"></strong><span id="region-coordinates"></span></div>
+     <button id="focus-region" class="btn" aria-label="抽出範囲にズーム" title="抽出範囲にズーム"><svg class="icon"><use href="#i-fit"/></svg></button>
+     <button id="change-region" class="btn"><svg class="icon"><use href="#i-target"/></svg>範囲を変更</button>
+   </div>
    <div class="stage" id="stage">
+    <canvas id="scene" aria-hidden="true" hidden></canvas>
     <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="GDS平面図。図形を選択して解析します" tabindex="0"></svg>
     <div class="origin" id="origin"></div>
     <div class="nav">
      <button id="visibility" title="レイヤーの一覧と表示" aria-label="レイヤーの一覧と表示"><svg class="icon"><use href="#i-layers"/></svg></button>
+     <button id="markers" title="警告マーカーを表示・非表示" aria-pressed="true" aria-label="警告マーカーの表示"><svg class="icon"><use href="#i-alert"/></svg></button>
      <button id="zoom-in" title="拡大（+）" aria-label="拡大"><svg class="icon"><use href="#i-plus"/></svg></button>
      <button id="zoom-out" title="縮小（−）" aria-label="縮小"><svg class="icon"><use href="#i-minus"/></svg></button>
      <button id="fit" title="全体を表示（F）" aria-label="全体を表示"><svg class="icon"><use href="#i-fit"/></svg></button>
@@ -74,7 +82,7 @@
     </div>
     <div class="labels" id="layers"></div>
     <div id="hover" hidden></div>
-    <div id="drop" hidden>小規模GDSをドロップ</div>
+    <div id="drop" hidden>GDS をドロップ</div>
    </div>
    <div class="statusbar"><span id="cursor"></span><span id="context"></span></div>
   </section>
@@ -83,6 +91,7 @@
     <button data-list="issues" aria-pressed="true"><svg class="icon"><use href="#i-alert"/></svg>懸念点 <span id="issue-count"></span></button>
     <button data-list="objects"><svg class="icon"><use href="#i-list"/></svg>図形一覧 <span id="shape-count"></span></button>
     <span class="spacer"></span>
+    <select id="list-page" aria-label="表示する行の範囲" hidden></select>
     <select id="filter" aria-label="一覧の絞り込み"></select>
    </div>
    <div class="scroll" id="list"></div>
@@ -105,6 +114,68 @@
  </section>
 </main>
 <footer><span>Product Constraint Explorer &nbsp; / &nbsp; L1 v2.0</span><span id="model-note"></span></footer>
+<dialog id="region-dialog" aria-labelledby="region-title">
+ <div class="topline">
+  <h2 id="region-title"><svg class="icon"><use href="#i-target"/></svg>解析範囲の選択</h2>
+  <button class="icon-btn" id="region-dismiss" aria-label="範囲選択を閉じる"><svg class="icon"><use href="#i-close"/></svg></button>
+ </div>
+ <div class="region-info"><strong id="region-file"></strong><span id="region-meta"></span></div>
+ <div id="region-busy">
+   <div class="row"><strong>図形とセル配置の索引を作成中</strong><span id="region-pct"></span></div>
+   <progress id="region-progress" value="0" max="1"></progress>
+   <p>ファイルを端末内で分割して読み込んでいます。元の GDS はそのままにしてください。</p>
+ </div>
+ <div id="region-ui" hidden>
+   <section class="region-map">
+     <div class="row region-tools">
+       <strong>配置マップ</strong>
+       <div><button class="text-btn" id="region-fit">全体</button><button class="text-btn" id="region-focus">選択部にズーム</button></div>
+     </div>
+     <div class="region-stage">
+      <canvas id="region-map" tabindex="0" aria-label="配置マップ。クリックで中心を移動、ドラッグで範囲を指定"></canvas>
+      <span id="region-scale"></span>
+      <div class="nav">
+       <button id="region-zoom-in" aria-label="マップ拡大"><svg class="icon"><use href="#i-plus"/></svg></button>
+       <button id="region-zoom-out" aria-label="マップ縮小"><svg class="icon"><use href="#i-minus"/></svg></button>
+      </div>
+      <span id="region-pos"></span>
+     </div>
+     <div class="region-labels"><span>選択範囲</span><span id="region-legend">図形の分布（概略）</span></div>
+     <p class="region-help">クリックで中心を移動、ドラッグで範囲を指定。ホイールで拡大・縮小できます。</p>
+     <div class="region-restore">
+       <button class="text-btn" id="region-replay"><svg class="icon"><use href="#i-back"/></svg>結果 JSON から範囲を復元</button>
+       <input id="region-json" type="file" accept=".json" hidden>
+       <label id="region-replay-note" hidden><input id="region-parameters" type="checkbox" checked>工程設定と選択位置も復元</label>
+     </div>
+   </section>
+   <section class="region-controls">
+     <label>トップセル<select id="region-top"></select></label>
+     <div class="row region-tools"><strong>抽出する範囲</strong>
+       <select id="region-unit" aria-label="座標単位"><option value="1">nm</option><option value="1000">µm</option></select>
+     </div>
+     <div class="region-inputs">
+      <label>左下 X<input type="number" step="any" id="region-x" required></label>
+      <label>左下 Y<input type="number" step="any" id="region-y" required></label>
+      <label>幅<input type="number" step="any" min="0" id="region-w" required></label>
+      <label>高さ<input type="number" step="any" min="0" id="region-h" required></label>
+     </div>
+     <div class="region-quick">
+        <button id="region-first" class="btn">先頭の図形へ</button>
+        <button id="region-half" class="btn" title="幅と高さを半分にする">½ 倍</button>
+        <button id="region-double" class="btn" title="幅と高さを2倍にする">2 倍</button>
+     </div>
+     <div class="row region-tools"><strong>対象レイヤー</strong>
+       <div><button id="region-all" class="text-btn">すべて</button><button id="region-clear" class="text-btn">解除</button></div>
+     </div>
+     <div id="region-layers"></div>
+   </section>
+ </div>
+ <div class="end">
+   <div role="status" id="region-status"></div>
+   <button id="region-cancel" class="btn">キャンセル</button>
+   <button id="region-apply" class="btn primary" disabled>この範囲を開く<svg class="icon"><use href="#i-next"/></svg></button>
+ </div>
+</dialog>
 <dialog id="dialog"><div id="dialog-content"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>この画面の操作には JavaScript を有効にしてください。</noscript>
@@ -112,8 +183,17 @@
 <script>
 {{analysis.js}}
 </script>
-<script>
+<script id="reader-code">
 {{reader.js}}
+</script>
+<script id="spatial-code" type="text/plain">
+{{spatial.js}}
+</script>
+<script id="worker-code" type="text/plain">
+{{worker.js}}
+</script>
+<script>
+{{region.js}}
 </script>
 <script>
 {{drawing.js}}
