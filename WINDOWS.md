@@ -2,21 +2,27 @@
 
 対象は Windows 10（1803 以降）または Windows 11 の x64 環境です。最初に ZIP を右クリックし、「すべて展開」で書き込み可能な新しいフォルダーへ展開します。例は `%USERPROFILE%\PCE` です。
 
-## 使い始める
+## まず HTML だけで試す
+
+`PCE.html` を Edge または Chrome で開きます。KLayout と Python のインストールは不要です。M1-02 が選択されている状態で「2レイヤー」→「最悪条件」を選べば V1-03 の包囲量が表示されます。図形を直接クリックして選択を変更できます。
+
+## KLayout と組み合わせて使う
 
 1. **Codex から始める場合**は Windows の Codex で `START.cmd` のあるフォルダーをローカルプロジェクトとして開き、下の依頼文を貼り付けます。自分で起動する場合は `START.cmd` をダブルクリックするだけです。
 2. 初回に [KLayout 公式の Windows 64bit ZIP](https://www.klayout.org/downloads/Windows/klayout-0.30.14-win64.zip) を取得し、SHA-256 を照合して `.tools` に展開します。通信量は約 356 MiB、空き容量は 2 GiB 以上を推奨します。KLayout 同梱の Python を使用します。管理者権限、別途の Python 導入、PATH や実行ポリシーの変更は必要ありません。2回目以降は展開済みのアプリを使います。
-3. 自動テストを通過すると KLayout に `demo.gds`、ブラウザに `outputs\demo.html` が開きます。ブラウザで幅を +10 nm にして、Overlay を「基準」から「比較」に変えると制約競合を解消する例を試せます。ダウンロード前にも、同梱の `demo.html` 単体で比較できます。
-4. KLayout の File → Open で `data\sky130` の GDS を開けます。これらは公開標準セルの読み込み検証用です。配線対の RC と制約判定には `demo.gds` を使います。
+3. 自動テストを通過すると KLayout に `data\array\crossbar.gds`、ブラウザに `outputs\PCE.html` が開きます。図形の選択と計算はブラウザ内で行います。KLayout 本体で図形を編集した後は保存し、再度読み込んでください。
+4. 手元の GDS を `START.cmd` にドロップすると、そのファイルを KLayout で読み込んだ `outputs\PCE-local.html` が開きます。「工程設定」でレイヤーの役割を指定してください。公開標準セルは `data\sky130` にあります。
+
+生成 HTML には GDS の座標と階層情報が含まれます。手元の設計データと生成物は公開リポジトリにコミットせず、`local` または `outputs` に保管してください。
 
 ## PC 側の Codex に渡す依頼文
 
-> このフォルダーは Product Constraint Explorer（PCE）の独立プロジェクトです。WINDOWS.md と README.md を読み、この Windows PC で .\START.cmd test を実行してください。公式 KLayout のポータブル版をプロジェクト内に取得して構いません。outputs\check.log で8件のテストと SKY130 の3セルの読み込みを確認し、outputs\result.json で最小間隔と Via 包囲量の競合を確認してください。失敗時は原因を切り分けて修正し、成功後は .\START.cmd でデモを開いてください。実製品の情報は入っていません。
+> このフォルダーは Product Constraint Explorer（PCE）の独立プロジェクトです。WINDOWS.md と README.md を読み、この Windows PC で .\START.cmd test を実行してください。公式 KLayout のポータブル版をプロジェクト内に取得して構いません。outputs\check.log で8件のテストと SKY130 の3セルの読み込みを確認し、outputs\result.json で最小間隔と Via 包囲量の競合を確認してください。失敗時は原因を切り分けて修正し、成功後は .\START.cmd でデモを開いてください。標準サンプルは仮想データです。
 
 ## 結果の確認
 
 - `outputs\check.log` の最終行が `PASS: PCE` で始まれば成功です。画面を開かず検証するには PowerShell から `.\START.cmd test` を実行します。
-- `outputs\result.json` の `conflicts` は `[["space", "enclosure"]]`、`feasible_nm` は `null` が期待値です。入力、仮定、式の適用範囲は README.md と demo.json を参照してください。
+- `outputs\result.json` の `conflicts` は `[["space", "enclosure"]]`、`feasible_nm` は `null` が期待値です。これは旧デモの計算結果です。クリック解析の結果はブラウザ上部の「結果を保存」から別途保存できます。
 - `outputs\sky130.json` にセル名、DBU、外接矩形、レイヤー別図形数を記録します。出典は [公開データの説明](data/sky130/README.md) にあります。
 - `outputs` 内の同名ファイルは再実行で更新します。残したい結果は別名で保存してください。
 

@@ -7,8 +7,23 @@ set "PCE_ZIP=%PCE_PACKAGE%.zip"
 set "PCE_SHA=04fecd0b7386f3cd4d601f0a3082d3714e69ef2db415781736217433b1811c0d"
 set "PCE_DIR=.tools\%PCE_PACKAGE%"
 set "PCE_APP=%PCE_ROOT%\%PCE_DIR%\klayout_app.exe"
-set "PCE_MODE=%~1"
+set "PCE_MODE=demo"
+set "PCE_SOURCE="
+set "PCE_VIEW=outputs\PCE.html"
+set "PCE_GDS=data\array\crossbar.gds"
+if /i "%~1"=="test" set "PCE_MODE=test"
+if /i "%~1"=="test" goto checkfiles
+if "%~1"=="" goto checkfiles
+if not exist "%~f1" goto inputerror
+if /i not "%~x1"==".gds" if /i not "%~x1"==".gds2" if /i not "%~x1"==".gdsii" goto inputerror
+set "PCE_SOURCE=%~f1"
+set "PCE_GDS=%~f1"
+set "PCE_VIEW=outputs\PCE-local.html"
+
+:checkfiles
 if not exist "check_pc.py" goto unzipped
+if not exist "viewer\index.html" goto unzipped
+if not exist "data\array\crossbar.gds" goto unzipped
 if not exist "data\sky130\SHA256SUMS" goto unzipped
 if defined PCE_KLAYOUT_EXE goto custom
 if exist "%PCE_DIR%\.pce-ready" if exist "%PCE_APP%" goto test
@@ -49,14 +64,17 @@ if errorlevel 1 goto failed
 if errorlevel 1 goto failed
 type "outputs\check.log"
 if /i "%PCE_MODE%"=="test" goto done
-start "" "%PCE_APP%" "demo.gds"
+start "" "%PCE_APP%" "%PCE_GDS%"
 if errorlevel 1 goto error
-start "" "outputs\demo.html"
+start "" "%PCE_VIEW%"
 if errorlevel 1 goto error
 :done
 popd
 exit /b 0
 
+:inputerror
+echo Use a valid GDS file or run START.cmd without arguments.
+goto error
 :unzipped
 echo Extract the entire PCE project ZIP before running START.cmd.
 goto error

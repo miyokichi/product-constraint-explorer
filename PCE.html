@@ -1,0 +1,3841 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>PCE | Product Constraint Explorer</title>
+<style>
+:root {
+  --ink: #182638;
+  --muted: #65768a;
+  --dim: #7c8a9a;
+  --line: #dce3eb;
+  --blue: #155bc8;
+  --light: #f3f7fb;
+  --danger: #bd382e;
+  --warn-bg: #fff0ec;
+  --good: #087759;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Noto Sans JP",
+    "Yu Gothic UI",
+    "Noto Sans CJK JP",
+    sans-serif;
+  color: var(--ink);
+  background: #f2f5f8;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+}
+[hidden],
+.sprites {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+:focus-visible {
+  outline: 3px solid #62b9ff;
+  outline-offset: -2px;
+}
+.icon {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.spacer {
+  flex: 1;
+}
+.mast,
+.actions,
+.brand,
+.file,
+.topline,
+.statusbar,
+.tabs,
+.row,
+.itemTitle,
+.fields,
+.pick,
+.picked,
+.measure,
+footer {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  padding: 0 2.2%;
+  height: 70px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  gap: 24px;
+}
+.brand {
+  gap: 10px;
+  white-space: nowrap;
+}
+.logo {
+  width: 36px;
+  height: 36px;
+}
+.brand strong {
+  font-size: 23px;
+  letter-spacing: -1px;
+}
+.brand span {
+  font:
+    600 11px/1.18 "Segoe UI",
+    sans-serif;
+  letter-spacing: 0.1px;
+  color: var(--muted);
+}
+.file {
+  border-left: 1px solid var(--line);
+  position: relative;
+  padding-left: 23px;
+  color: #65778c;
+  min-width: 0;
+  max-width: 360px;
+}
+.file select {
+  min-width: 0;
+  max-width: 100%;
+  background: transparent;
+  border: none;
+  appearance: none;
+  padding: 9px 24px 9px 26px;
+  color: var(--ink);
+  font: 600 14px var(--mono);
+  text-overflow: ellipsis;
+}
+.file .icon {
+  position: absolute;
+  pointer-events: none;
+}
+.file .icon:last-child {
+  right: 0;
+  width: 14px;
+}
+.actions {
+  margin-left: auto;
+  gap: 9px;
+}
+.btn,
+.icon-btn {
+  font-size: 13px;
+  font-weight: 550;
+  height: 36px;
+  border-radius: 7px;
+}
+.btn {
+  padding: 0 13px;
+  background: white;
+  border: 1px solid #d4dce6;
+  box-shadow: 0 1px 2px #14273b08;
+}
+.btn:hover,
+.icon-btn:hover {
+  background: var(--light);
+}
+.primary,
+.primary:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.primary:hover {
+  background: #11499e;
+}
+.icon-btn {
+  width: 34px;
+  color: var(--muted);
+}
+.icon-btn .icon {
+  height: 21px;
+  width: 21px;
+}
+#dirty {
+  height: 6px;
+  width: 6px;
+  background: #e98d18;
+  border-radius: 50%;
+}
+main,
+footer {
+  margin: auto;
+  width: min(96%, 1850px);
+  gap: 16px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(398px, 33.5vw, 520px);
+  align-items: start;
+  padding-top: 18px;
+}
+.workspace {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.panel {
+  background: white;
+  border: 1px solid #dce3eb;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px #13273b04;
+  overflow: hidden;
+  min-width: 0;
+}
+.topline,
+.statusbar,
+footer {
+  justify-content: space-between;
+}
+.topline {
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 18px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: 0.01em;
+}
+h1,
+h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+h1 .icon,
+h2 .icon {
+  width: 19px;
+  height: 19px;
+  color: #48617e;
+}
+h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+h3 .icon,
+.text-btn .icon {
+  width: 16px;
+}
+.seg {
+  border-radius: 7px;
+  padding: 3px;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  background: #edf1f6;
+}
+.seg button {
+  border-radius: 5px;
+  padding: 5px 13px;
+  color: #5f7186;
+  font-size: 12px;
+  font-weight: 550;
+}
+.seg button:hover {
+  color: var(--blue);
+}
+.seg button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 3px #10283820;
+  color: #123252;
+}
+.seg.wide {
+  margin: 0 19px;
+}
+.seg.wide button {
+  flex: 1;
+  font-size: 13px;
+  padding: 7px;
+}
+.seg.wide button[aria-pressed="true"] {
+  color: var(--blue);
+}
+.stage {
+  height: clamp(410px, 54vh, 760px);
+  overflow: hidden;
+  position: relative;
+  background-color: #101c2f;
+  isolation: isolate;
+  user-select: none;
+  color: #c4d6eb;
+}
+#canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+#canvas.dragging {
+  cursor: grabbing !important;
+}
+.stage text {
+  pointer-events: none;
+  font: 500 11.5px var(--mono);
+}
+.origin,
+.nav,
+.labels,
+#hover,
+#drop {
+  position: absolute;
+}
+.origin {
+  top: 14px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 12px var(--mono);
+  pointer-events: none;
+  max-width: calc(100% - 93px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #b0c7dd;
+  background: #101c2fcc;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+.origin:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #58d9ca;
+  flex: none;
+}
+.nav {
+  top: 15px;
+  right: 14px;
+  display: grid;
+  background: #1e3049e8;
+  border: 1px solid #40536c;
+  border-radius: 7px;
+  overflow: hidden;
+  color: #e5f1ff;
+}
+.nav button {
+  width: 31px;
+  height: 31px;
+}
+.nav button + button {
+  border-top: 1px solid #42536b;
+}
+.nav button:hover,
+.labels button:hover {
+  background: #324b68;
+}
+.labels {
+  display: flex;
+  gap: 6px;
+  bottom: 12px;
+  left: 15px;
+  max-width: calc(100% - 142px);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #57718f #10213c;
+}
+.labels button {
+  flex: none;
+  background: #192b44ed;
+  border: 1px solid #40536b;
+  border-radius: 6px;
+  padding: 6px 9px;
+  color: #f0f7ff;
+  font: 600 12px var(--mono);
+}
+.labels button[aria-pressed="false"] {
+  opacity: 0.55;
+}
+.labels .icon {
+  width: 14px;
+  height: 14px;
+  color: #a9bcd3;
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--swatch, #85a7c8);
+  border: 1px solid #173d5820;
+  border-radius: 2px;
+  flex: none;
+}
+#hover {
+  background: #0a1427f2;
+  box-shadow: 0 2px 8px #0002;
+  pointer-events: none;
+  border-radius: 6px;
+  padding: 8px 11px;
+  border: 1px solid #516a88;
+  color: white;
+  font: 12px/1.65 var(--mono);
+  max-width: 95%;
+  overflow-wrap: anywhere;
+}
+#drop {
+  inset: 10px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: #0e1a32ee;
+  border: 2px dashed #5fe1fb;
+  border-radius: 6px;
+  font-size: 18px;
+}
+.statusbar {
+  padding: 10px 17px;
+  min-height: 40px;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#cursor {
+  font: 12px var(--mono);
+  white-space: nowrap;
+  flex: none;
+}
+#context {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+#context strong {
+  color: var(--blue);
+}
+.tabs {
+  border-bottom: 1px solid var(--line);
+  gap: 22px;
+  padding: 0 17px;
+}
+.tabs button {
+  height: 48px;
+  position: relative;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.tabs button[aria-pressed="true"]:after {
+  position: absolute;
+  content: "";
+  height: 2px;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  background: var(--blue);
+}
+.tabs button span {
+  padding: 2px 6px;
+  background: #ebf0f5;
+  font-size: 11px;
+  min-width: 22px;
+  border-radius: 5px;
+}
+.tabs button span.red {
+  background: var(--warn-bg);
+  color: var(--danger);
+}
+.tabs select {
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #465568;
+  background: white;
+  font-size: 12px;
+}
+.scroll {
+  overflow: auto;
+  max-height: clamp(180px, 25vh, 400px);
+  scrollbar-width: thin;
+  scrollbar-color: #cad5df transparent;
+}
+table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: 12px;
+  text-align: right;
+}
+th {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 11px;
+  background: #f6f8fb;
+}
+th,
+td {
+  padding: 9px 6px;
+  vertical-align: middle;
+  border-bottom: 1px solid #eaf0f4;
+  white-space: nowrap;
+}
+td {
+  font-variant-numeric: tabular-nums;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tr:last-child td {
+  border-bottom: none;
+}
+.scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.scroll :is(th, td):first-child {
+  padding-left: 18px;
+}
+.scroll :is(th, td):last-child {
+  padding-right: 15px;
+}
+.scroll td {
+  font-size: 12.5px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.scroll tr[data-row] {
+  cursor: pointer;
+}
+.scroll tr[data-row]:hover,
+.scroll tr.viewing {
+  background: #eef5ff;
+}
+.scroll tr.viewing td:first-child {
+  box-shadow: inset 3px 0 var(--blue);
+}
+.scroll td .icon {
+  width: 15px;
+  height: 15px;
+  color: #8092a5;
+}
+.scroll td .FAIL,
+.scroll td .UNKNOWN {
+  margin-right: 7px;
+}
+.scroll .left {
+  text-align: left;
+}
+.scroll .loc {
+  font: 600 12px var(--mono);
+  color: #375473;
+}
+.scroll .explanation {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.scroll .empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 27px 14px;
+  line-height: 1.75;
+}
+.scroll .banner {
+  margin: 10px 16px;
+}
+.text-btn {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--blue);
+  gap: 5px;
+}
+.text-btn:hover {
+  text-decoration: underline;
+}
+.inspector {
+  min-height: 520px;
+}
+.inspector .topline {
+  padding-right: 19px;
+}
+.inspector :is(#selected, #insights, #parameters, #evaluation, #trace) {
+  margin: 0 19px;
+}
+#selected {
+  padding: 14px 0 12px;
+}
+#selected .pick {
+  gap: 8px;
+  align-items: end;
+}
+.pick label {
+  flex: 1;
+  min-width: 0;
+}
+.picked {
+  position: relative;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  height: 37px;
+  border-radius: 6px;
+}
+.picked select {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  font: bold 13px var(--mono);
+  border: none;
+  background: transparent;
+  padding: 5px 0;
+  text-overflow: ellipsis;
+}
+.picked .icon {
+  height: 14px;
+  width: 14px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.picked.armed {
+  border-color: #699de5;
+  box-shadow: 0 0 0 2px #e2f0ff;
+}
+.pick .plus {
+  color: #738398;
+  margin-bottom: 10px;
+  flex: none;
+}
+.mini,
+.muted,
+small,
+.hint {
+  color: var(--muted);
+  font-weight: 400;
+}
+.hint {
+  font-size: 12px;
+  line-height: 1.65;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.mini {
+  font-size: 11px;
+}
+.location {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.location button {
+  font: 600 11px var(--mono);
+  border-radius: 4px;
+  padding: 4px 6px;
+  background: #f0f3f7;
+  color: #344961;
+}
+.location button.on {
+  background: #e0eeff;
+  color: #1859b4;
+}
+.row,
+.itemTitle {
+  justify-content: space-between;
+  gap: 10px;
+}
+.row strong {
+  font-size: 13px;
+}
+.hero {
+  padding: 14px 15px;
+  background: #f4f8fd;
+  border: 1px solid #dbe8f6;
+  border-radius: 9px;
+}
+.hero.danger {
+  background: #fff6f2;
+  border-color: #f4dbd2;
+}
+.hero .itemTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #42546c;
+}
+.hero .summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hero .number {
+  font:
+    650 32px/1.45 "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.hero .number small {
+  font-size: 14px;
+  letter-spacing: 0;
+  margin-left: 5px;
+}
+.hero .equation {
+  font-size: 12px;
+  line-height: 1.65;
+  margin-top: 4px;
+  color: #52657c;
+  overflow-wrap: anywhere;
+}
+.hero .cut {
+  width: 120px;
+  max-width: 42%;
+  height: 67px;
+  flex: none;
+}
+.range-line {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #d9e4ed;
+}
+.range-line div {
+  font-size: 11px;
+  color: #57687c;
+}
+.range-line div + div {
+  border-left: 1px solid #d7e0e9;
+  padding-left: 15px;
+}
+.range-line b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.range-line b small {
+  font-size: 11px;
+}
+.sub {
+  padding: 15px 0 13px;
+  border-bottom: 1px solid #e6ecf2;
+}
+.sub:last-child {
+  border-bottom: none;
+}
+.sub .row {
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.sub .row:last-child {
+  margin-bottom: 0;
+}
+#parameters:not(:empty),
+#evaluation:not(:empty),
+#trace:not(:empty) {
+  border-top: 1px solid #e1e8ef;
+}
+.fields {
+  gap: 9px;
+  margin-top: 9px;
+  align-items: end;
+}
+.fields label {
+  display: block;
+  flex: 1;
+  font-size: 11px;
+  font-weight: 500;
+  color: #607085;
+  min-width: 0;
+}
+.fields label span {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-top: 5px;
+  color: #78879a;
+  font-size: 11px;
+}
+.fields input,
+.settings select {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  border: 1px solid #ced9e3;
+  border-radius: 6px;
+  padding: 7px 8px;
+  background: white;
+  font-size: 13px;
+  font-weight: 500;
+}
+.fields input {
+  padding-right: 5px;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.fields input:invalid {
+  border-color: #d84e44;
+  background: #fff5f3;
+}
+.fields label span small {
+  font-size: 11px;
+  margin-left: 4px;
+}
+.fields input:focus {
+  border-color: var(--blue);
+  outline-width: 1px;
+}
+.measure {
+  gap: 9px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.measure b {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.measure small {
+  font-size: 12px;
+}
+.measure .tag {
+  margin-left: auto;
+}
+.tag {
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.tag .icon {
+  width: 13px;
+  height: 13px;
+}
+.FAIL,
+.fail-value {
+  color: var(--danger) !important;
+}
+.PASS {
+  color: var(--good) !important;
+}
+.UNKNOWN {
+  color: #71581d !important;
+}
+.tag.FAIL {
+  background: #ffe6df;
+}
+.tag.PASS {
+  background: #e1f5ed;
+}
+.tag.UNKNOWN {
+  background: #fff3d6;
+}
+.detail-table {
+  margin-top: 8px;
+}
+.detail-table th {
+  background: transparent;
+  padding-top: 1px;
+}
+.detail-table :is(td, th):first-child {
+  padding-left: 0;
+}
+.detail-table :is(td, th):last-child {
+  padding-right: 0;
+}
+.detail-table td {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.detail-table td:first-child {
+  color: #42526a;
+}
+.detail-table .flag {
+  font: 600 10px var(--mono);
+  display: inline-block;
+  background: #edf1f5;
+  color: #53687f;
+  margin-right: 4px;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 12px;
+  background: #fff7e5;
+  color: #6b5017;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.banner .icon {
+  margin-top: 2px;
+}
+details {
+  padding: 12px 0;
+  font-size: 12px;
+  color: #455976;
+  line-height: 1.75;
+}
+summary {
+  font-weight: 550;
+  cursor: pointer;
+  color: #3f5570;
+}
+details p,
+details li {
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+}
+details pre {
+  max-height: 260px;
+  white-space: pre-wrap;
+  overflow: auto;
+  font: 11px/1.55 var(--mono);
+}
+details code {
+  font: 12px/1.7 var(--mono);
+  background: #f2f5fa;
+  display: block;
+  overflow-wrap: anywhere;
+  border-radius: 5px;
+  padding: 7px 10px;
+  margin: 6px 0;
+}
+.detail-table .key {
+  color: var(--blue);
+  font-weight: 600;
+}
+#trace a {
+  color: var(--blue);
+}
+footer {
+  padding: 15px 0 20px;
+  gap: 16px;
+  font-size: 11px;
+  color: var(--muted);
+}
+footer span:last-child {
+  text-align: right;
+}
+dialog {
+  color: inherit;
+  border: 1px solid var(--line);
+  max-width: min(94vw, 670px);
+  width: 660px;
+  border-radius: 14px;
+  box-shadow: 0 18px 80px #101e3b44;
+  padding: 0;
+  max-height: 90vh;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #14213177;
+  backdrop-filter: blur(3px);
+}
+dialog .topline {
+  position: sticky;
+  top: 0;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  z-index: 1;
+}
+dialog .body {
+  padding: 12px 21px 22px;
+}
+dialog .end {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 21px;
+  border-top: 1px solid var(--line);
+  position: sticky;
+  bottom: 0;
+  background: white;
+  z-index: 1;
+}
+dialog :is(p, li) {
+  font-size: 13px;
+  line-height: 1.85;
+  color: #526378;
+  overflow-wrap: anywhere;
+}
+dialog h3 {
+  margin: 14px 0 7px;
+}
+dialog ol,
+dialog ul {
+  padding-left: 1.5em;
+}
+dialog a {
+  color: var(--blue);
+}
+dialog .error {
+  font-size: 12px;
+  color: var(--danger);
+}
+dialog .settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+dialog .settings .fields {
+  margin: 0;
+}
+dialog .settings .fields label {
+  display: block;
+}
+dialog .block {
+  padding: 5px 0 17px;
+  border-bottom: 1px solid var(--line);
+}
+dialog .settings select {
+  margin-top: 6px;
+}
+#toast {
+  position: fixed;
+  z-index: 20;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  max-width: 92vw;
+  border-radius: 9px;
+  background: #162a43;
+  color: white;
+  font-size: 13px;
+  box-shadow: 0 4px 15px #18314d30;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1650px) {
+  main,
+  footer {
+    width: 95%;
+  }
+  .stage {
+    height: clamp(610px, 60vh, 850px);
+  }
+  .scroll {
+    max-height: 300px;
+  }
+}
+@media (max-width: 1100px) {
+  .brand span {
+    display: none;
+  }
+  .mast {
+    gap: 14px;
+  }
+  .file {
+    padding-left: 14px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 12px;
+  }
+  .workspace {
+    gap: 12px;
+  }
+  .scroll td,
+  .detail-table td {
+    font-size: 11.5px;
+  }
+  .statusbar {
+    flex-wrap: wrap;
+  }
+  .tabs {
+    gap: 12px;
+  }
+  .actions {
+    gap: 5px;
+  }
+  .actions .btn {
+    padding: 0 10px;
+  }
+  .inspector :is(#selected, #insights, #parameters, #evaluation, #trace),
+  .seg.wide {
+    margin-inline: 15px;
+  }
+}
+@media (max-width: 925px) {
+  .mast {
+    height: auto;
+    min-height: 63px;
+    flex-wrap: wrap;
+    padding-block: 10px;
+    gap: 8px;
+  }
+  .actions .btn {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .file {
+    max-width: 30vw;
+    border: 0;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 0;
+    padding-top: 12px;
+  }
+  .workspace {
+    display: contents;
+  }
+  .layout {
+    order: 1;
+  }
+  .inspector {
+    order: 2;
+  }
+  .diagnostics {
+    order: 3;
+  }
+  .stage {
+    height: clamp(315px, 55vw, 500px);
+  }
+  .sub {
+    padding-block: 14px;
+  }
+  .detail-table td {
+    font-size: 13px;
+  }
+  .nav {
+    right: 9px;
+    top: 11px;
+  }
+  .origin {
+    top: 9px;
+    left: 9px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 705px) {
+  .actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .actions .btn {
+    flex: auto;
+  }
+  .file {
+    max-width: calc(100vw - 130px);
+    margin-left: auto;
+  }
+  .mast {
+    padding-inline: 12px;
+  }
+  .topline {
+    padding: 9px 13px;
+    min-height: 50px;
+  }
+  h1,
+  h2 {
+    font-size: 14px;
+  }
+  h1 .icon {
+    display: none;
+  }
+  .seg button {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+  .labels {
+    max-width: calc(100% - 104px);
+    left: 10px;
+  }
+  .labels button {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .labels .icon {
+    display: none;
+  }
+  .nav button {
+    width: 27px;
+    height: 29px;
+  }
+  .stage {
+    height: clamp(260px, 70vw, 410px);
+  }
+  .statusbar {
+    font-size: 11px;
+    padding: 7px 12px;
+    gap: 3px;
+  }
+  #context {
+    text-align: left;
+  }
+  .scroll td,
+  .detail-table td {
+    font-size: 11.5px;
+  }
+  .scroll .compact {
+    display: none;
+  }
+  .fields {
+    flex-wrap: wrap;
+  }
+  .fields label {
+    min-width: 56px;
+  }
+  footer {
+    flex-direction: column;
+    align-items: start;
+    gap: 5px;
+  }
+  footer span:last-child {
+    text-align: left;
+  }
+  dialog .settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tabs {
+    padding-inline: 12px;
+    gap: 7px;
+  }
+  .tabs button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .tabs button .icon {
+    display: none;
+  }
+  .scroll :is(th, td):first-child {
+    padding-left: 12px;
+  }
+  dialog .end {
+    flex-wrap: wrap;
+  }
+  .detail-table :is(th, td) {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 390px) {
+  .actions .btn {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .tabs select {
+    max-width: 90px;
+  }
+  .seg.wide button {
+    font-size: 12px;
+  }
+  .detail-table td {
+    font-size: 11px;
+  }
+  .seg button {
+    padding-inline: 6px;
+  }
+  .detail-table .flag {
+    display: none;
+  }
+  .range-line div + div {
+    padding-left: 9px;
+  }
+  .inspector :is(#selected, #insights, #parameters, #evaluation, #trace),
+  .seg.wide {
+    margin-inline: 12px;
+  }
+}
+
+.electrical {
+  display: grid;
+  gap: 7px;
+}
+.electrical .row {
+  margin-bottom: 0;
+}
+.electrical .measure + .row {
+  margin-top: 6px;
+}
+.electrical .row span {
+  color: var(--muted);
+}
+.fields label span {
+  white-space: nowrap;
+}
+.scroll td :is(.FAIL, .UNKNOWN) .icon {
+  color: inherit;
+}
+.hero .text-btn {
+  margin-top: 6px;
+}
+.hero .number small {
+  font-weight: 500;
+  font-family: inherit;
+}
+.fields label span {
+  font-size: 12px;
+}
+.inspector {
+  scrollbar-width: thin;
+  scrollbar-color: #ccd7e3 transparent;
+}
+#insights,
+#evaluation {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+@media (min-width: 926px) {
+  main {
+    height: max(625px, calc(100dvh - 112px));
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .workspace {
+    height: 100%;
+    grid-template-rows: minmax(345px, 1fr) clamp(154px, 27%, 364px);
+  }
+  .layout,
+  .diagnostics {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .stage,
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+  .inspector {
+    max-height: 100%;
+    height: 100%;
+    overflow: auto;
+  }
+  .inspector .topline {
+    background: white;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  footer {
+    padding-block: 12px;
+  }
+}
+@media (min-width: 926px) and (max-height: 810px) {
+  .mast {
+    height: 60px;
+  }
+  main {
+    padding-top: 12px;
+    height: max(605px, calc(100dvh - 96px));
+  }
+  .topline {
+    min-height: 46px;
+    padding-block: 7px;
+  }
+  .statusbar {
+    min-height: 34px;
+    padding-block: 7px;
+  }
+  .tabs button {
+    height: 41px;
+  }
+  .workspace {
+    gap: 12px;
+  }
+  .sub {
+    padding-block: 11px;
+  }
+  .hero {
+    padding-block: 11px;
+  }
+  #selected {
+    padding-block: 11px;
+  }
+  .inspector .hint {
+    font-size: 11px;
+  }
+  .detail-table td {
+    padding-block: 5px;
+  }
+  .hero .number {
+    font-size: 29px;
+  }
+}
+@media (max-width: 470px) {
+  .picked {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .picked select {
+    font-size: 11px;
+  }
+  .pick {
+    gap: 5px;
+  }
+  .range-line b {
+    font-size: 13px;
+  }
+}
+
+details.window {
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: #ebf7f4;
+  margin-top: 8px;
+  color: #246452;
+}
+details.window.conflict {
+  background: #fff6e6;
+  color: #894914;
+}
+.window summary {
+  color: inherit;
+}
+.window summary span {
+  display: block;
+  margin-left: 14px;
+  font-weight: 400;
+}
+.layer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 8px;
+}
+.layer-list .row {
+  border-radius: 6px;
+  background: #f3f6fb;
+  padding: 9px 12px;
+}
+.layer-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px var(--mono);
+}
+.layer-list input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5v5h5M8 12h8m-8 4h6"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V4h7l2 3h8v3M3 20l3-9h16l-3 9z"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+ <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6M8 8h8v8H8z"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v6M1 12h6m5 5v6m5-11h6"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+ <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 6h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.2"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 1.5M12 17v.1"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.5 4q1.5-2.5 3 0l9 15q.5 1.5-1.5 1.5H3Q1 20.5 2 19zM12 9v4m0 3v.1"/></symbol>
+ <symbol id="i-pass" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m4 3 16 9-7 1-3 7z"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M3 12q3-4 5-5m4-2q5 0 10 7l-3 4m-4 2q-7 2-13-6"/></symbol>
+ <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 4h12v12H3zM9 8h12v12H9z"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+ <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 7v4m5-4v6m5-6v4"/></symbol>
+ <symbol id="i-resistor" viewBox="0 0 24 24"><path d="M1 12h4L7 6l3 12 4-12 3 12 2-6h4"/></symbol>
+</defs>
+</svg>
+<header class="mast">
+  <div class="brand"><svg class="logo" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#112945"/><path d="m6 23 13 7 13-7M6 18l13 7 13-7" fill="none" stroke="#52D4E5" stroke-width="2.3" stroke-linejoin="round"/><path d="m5 13 14-7 14 7-14 7z" fill="#f0faff"/></svg><strong>PCE</strong><span>Product Constraint<br>Explorer</span></div>
+  <label class="file"><svg class="icon"><use href="#i-file"/></svg><select aria-label="表示するGDS" id="dataset"></select><svg class="icon"><use href="#i-down"/></svg></label>
+  <div class="actions">
+    <button class="btn" id="open"><svg class="icon"><use href="#i-open"/></svg>GDSを開く</button>
+    <input type="file" id="import" accept=".gds,.gds2,.gdsii,.str" hidden>
+    <button class="btn" id="settings"><svg class="icon"><use href="#i-tune"/></svg>工程設定<span id="dirty" hidden></span></button>
+    <button class="btn primary" id="export"><svg class="icon"><use href="#i-save"/></svg>結果を保存</button>
+    <button id="help" class="icon-btn" title="操作ガイド" aria-label="操作ガイド"><svg class="icon"><use href="#i-help"/></svg></button>
+  </div>
+</header>
+<main>
+ <div class="workspace">
+  <section class="panel layout" aria-label="レイアウト">
+   <div class="topline">
+    <h1><svg class="icon"><use href="#i-layers"/></svg>レイアウト</h1>
+    <div class="seg" id="view-mode" aria-label="表示する形状">
+     <button data-view="design" aria-pressed="true">設計</button>
+     <button data-view="typ">加工目標</button>
+     <button data-view="worst">最悪条件</button>
+    </div>
+   </div>
+   <div class="stage" id="stage">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="GDS平面図。図形を選択して解析します" tabindex="0"></svg>
+    <div class="origin" id="origin"></div>
+    <div class="nav">
+     <button id="visibility" title="レイヤーの一覧と表示" aria-label="レイヤーの一覧と表示"><svg class="icon"><use href="#i-layers"/></svg></button>
+     <button id="zoom-in" title="拡大（+）" aria-label="拡大"><svg class="icon"><use href="#i-plus"/></svg></button>
+     <button id="zoom-out" title="縮小（−）" aria-label="縮小"><svg class="icon"><use href="#i-minus"/></svg></button>
+     <button id="fit" title="全体を表示（F）" aria-label="全体を表示"><svg class="icon"><use href="#i-fit"/></svg></button>
+     <button id="focus" title="選択にズーム（Z）" aria-label="選択にズーム"><svg class="icon"><use href="#i-target"/></svg></button>
+    </div>
+    <div class="labels" id="layers"></div>
+    <div id="hover" hidden></div>
+    <div id="drop" hidden>小規模GDSをドロップ</div>
+   </div>
+   <div class="statusbar"><span id="cursor"></span><span id="context"></span></div>
+  </section>
+  <section class="panel diagnostics">
+   <div class="tabs" id="list-tabs">
+    <button data-list="issues" aria-pressed="true"><svg class="icon"><use href="#i-alert"/></svg>懸念点 <span id="issue-count"></span></button>
+    <button data-list="objects"><svg class="icon"><use href="#i-list"/></svg>図形一覧 <span id="shape-count"></span></button>
+    <span class="spacer"></span>
+    <select id="filter" aria-label="一覧の絞り込み"></select>
+   </div>
+   <div class="scroll" id="list"></div>
+  </section>
+ </div>
+ <section class="panel inspector" aria-label="選択箇所の解析">
+  <div class="topline">
+   <h2><svg class="icon"><use href="#i-target"/></svg>選択箇所の解析</h2>
+   <button id="restore" class="text-btn"><svg class="icon"><use href="#i-back"/></svg>初期条件</button>
+  </div>
+  <div id="selection-mode" class="seg wide">
+   <button data-mode="single" aria-pressed="true"><svg class="icon"><use href="#i-box"/></svg>1レイヤー</button>
+   <button data-mode="pair"><svg class="icon"><use href="#i-compare"/></svg>2レイヤー</button>
+  </div>
+  <div id="selected"></div>
+  <div id="insights"></div>
+  <div id="parameters"></div>
+  <div id="evaluation"></div>
+  <div id="trace"></div>
+ </section>
+</main>
+<footer><span>Product Constraint Explorer &nbsp; / &nbsp; L1 v2.0</span><span id="model-note"></span></footer>
+<dialog id="dialog"><div id="dialog-content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>この画面の操作には JavaScript を有効にしてください。</noscript>
+<script type="application/json" id="pce-data">{"examples":[{"name":"crossbar.gds","top":"PCE_ARRAY","dbu":0.5,"shapes":[{"layer":"2/0","points":[[192.5,122.5],[192.5,187.5],[257.5,187.5],[257.5,122.5]],"path":["PCE_ARRAY","CUT_65"],"rect":true,"cell":"CUT_65"},{"layer":"2/0","points":[[962.5,122.5],[962.5,187.5],[1027.5,187.5],[1027.5,122.5]],"path":["PCE_ARRAY","CUT_65"],"rect":true,"cell":"CUT_65"},{"layer":"2/0","points":[[582.5,367.5],[582.5,432.5],[647.5,432.5],[647.5,367.5]],"path":["PCE_ARRAY","CUT_65"],"rect":true,"cell":"CUT_65"},{"layer":"2/0","points":[[1352.5,552.5],[1352.5,617.5],[1417.5,617.5],[1417.5,552.5]],"path":["PCE_ARRAY","CUT_65"],"rect":true,"cell":"CUT_65"},{"layer":"2/0","points":[[192.5,802.5],[192.5,867.5],[257.5,867.5],[257.5,802.5]],"path":["PCE_ARRAY","CUT_65"],"rect":true,"cell":"CUT_65"},{"layer":"2/0","points":[[962.5,802.5],[962.5,867.5],[1027.5,867.5],[1027.5,802.5]],"path":["PCE_ARRAY","CUT_65"],"rect":true,"cell":"CUT_65"},{"layer":"3/0","points":[[155.0,10.0],[155.0,960.0],[295.0,960.0],[295.0,10.0]],"path":["PCE_ARRAY","V_WIRES"],"rect":true,"cell":"V_WIRES"},{"layer":"3/0","points":[[555.0,0.0],[555.0,1000.0],[675.0,1000.0],[675.0,0.0]],"path":["PCE_ARRAY","V_WIRES"],"rect":true,"cell":"V_WIRES"},{"layer":"3/0","points":[[940.0,65.0],[940.0,950.0],[1050.0,950.0],[1050.0,65.0]],"path":["PCE_ARRAY","V_WIRES"],"rect":true,"cell":"V_WIRES"},{"layer":"3/0","points":[[1315.0,0.0],[1315.0,1000.0],[1455.0,1000.0],[1455.0,0.0]],"path":["PCE_ARRAY","V_WIRES"],"rect":true,"cell":"V_WIRES"},{"layer":"1/0","points":[[70.0,90.0],[70.0,220.0],[1540.0,220.0],[1540.0,90.0]],"path":["PCE_ARRAY","H_WIRES"],"rect":true,"cell":"H_WIRES"},{"layer":"1/0","points":[[0.0,350.0],[0.0,450.0],[1640.0,450.0],[1640.0,350.0]],"path":["PCE_ARRAY","H_WIRES"],"rect":true,"cell":"H_WIRES"},{"layer":"1/0","points":[[100.0,530.0],[100.0,630.0],[1530.0,630.0],[1530.0,530.0]],"path":["PCE_ARRAY","H_WIRES"],"rect":true,"cell":"H_WIRES"},{"layer":"1/0","points":[[0.0,775.0],[0.0,895.0],[796.0,895.0],[796.0,775.0]],"path":["PCE_ARRAY","H_WIRES"],"rect":true,"cell":"H_WIRES"},{"layer":"1/0","points":[[858.0,775.0],[858.0,895.0],[1640.0,895.0],[1640.0,775.0]],"path":["PCE_ARRAY","H_WIRES"],"rect":true,"cell":"H_WIRES"}],"labels":0,"digest":"359dbffc97cd1c44d3d3530b5c6d388ad728e41422fd03e6f5ddc5ece6c1a7fc","reader":"KLayout","profile":{"version":"L1-2.0","source":"PCE \u4eee\u60f3\u914d\u7dda\u30e2\u30c7\u30eb v2 \u00b7 \u4ed5\u69d8\u4f8b \u00a75.3 \u3068\u8ffd\u52a0\u306e\u4eee\u5b9a\u3002\u5b9f\u6e2c\u6821\u6b63\u306a\u3057","layers":{"M1":{"layer":"1/0","bias":-10,"cd":10,"thickness":100,"thicknessTol":0,"rho":50,"gdrWidth":90,"minWidth":75,"gdrSpace":70,"minSpace":70,"maxR":10,"epsilon":3.9},"V1":{"layer":"2/0","bias":0,"cd":0,"thickness":90,"thicknessTol":0,"rho":85,"contact":0.4,"gdrWidth":60,"minWidth":55,"gdrSpace":50,"minSpace":50,"maxR":3},"M2":{"layer":"3/0","bias":-6,"cd":6,"thickness":120,"thicknessTol":0,"rho":45,"gdrWidth":95,"minWidth":90,"gdrSpace":75,"minSpace":70,"maxR":6,"epsilon":3.9}},"pairs":{"M1/V1":{"overlayX":10,"overlayY":10,"enclosure":5,"minArea":4000},"M2/V1":{"overlayX":8,"overlayY":8,"enclosure":5,"minArea":4000},"M1/M2":{"overlayX":15,"overlayY":15,"epsilon":3.9,"gap":90,"gapTol":0}}}},{"name":"demo.gds","top":"DEMO","dbu":0.5,"shapes":[{"layer":"1/0","points":[[1000.0,450.0],[1000.0,550.0],[11000.0,550.0],[11000.0,450.0]],"path":["DEMO","PAIR"],"rect":true,"cell":"PAIR"},{"layer":"1/0","points":[[1000.0,630.0],[1000.0,730.0],[11000.0,730.0],[11000.0,630.0]],"path":["DEMO","PAIR"],"rect":true,"cell":"PAIR"},{"layer":"2/0","points":[[5967.5,467.5],[5967.5,532.5],[6032.5,532.5],[6032.5,467.5]],"path":["DEMO","PAIR"],"rect":true,"cell":"PAIR"},{"layer":"3/0","points":[[5940.0,300.0],[5940.0,900.0],[6060.0,900.0],[6060.0,300.0]],"path":["DEMO","PAIR"],"rect":true,"cell":"PAIR"}],"labels":0,"digest":"c39b9bb185052af45abe2734818cf36dce8c8d10557a4e0cac09ee08a4092641","reader":"KLayout","profile":{"version":"L1-2.0","source":"PCE \u4eee\u60f3\u914d\u7dda\u30e2\u30c7\u30eb v2 \u00b7 \u4ed5\u69d8\u4f8b \u00a75.3 \u3068\u8ffd\u52a0\u306e\u4eee\u5b9a\u3002\u5b9f\u6e2c\u6821\u6b63\u306a\u3057","layers":{"M1":{"layer":"1/0","bias":-10,"cd":10,"thickness":100,"thicknessTol":0,"rho":50,"gdrWidth":90,"minWidth":75,"gdrSpace":70,"minSpace":70,"maxR":60,"epsilon":3.9},"V1":{"layer":"2/0","bias":0,"cd":0,"thickness":90,"thicknessTol":0,"rho":85,"contact":0.4,"gdrWidth":60,"minWidth":55,"gdrSpace":50,"minSpace":50,"maxR":3},"M2":{"layer":"3/0","bias":-6,"cd":6,"thickness":120,"thicknessTol":0,"rho":45,"gdrWidth":95,"minWidth":90,"gdrSpace":75,"minSpace":70,"maxR":6,"epsilon":3.9}},"pairs":{"M1/V1":{"overlayX":10,"overlayY":10,"enclosure":5,"minArea":4000},"M2/V1":{"overlayX":8,"overlayY":8,"enclosure":5,"minArea":4000},"M1/M2":{"overlayX":15,"overlayY":15,"epsilon":3.9,"gap":90,"gapTol":0}}}},{"name":"sky130_fd_sc_hd__inv_1.gds","top":"sky130_fd_sc_hd__inv_1","dbu":1.0,"shapes":[{"layer":"236/0","points":[[0.0,0.0],[0.0,2720.0],[1380.0,2720.0],[1380.0,0.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"95/20","points":[[0.0,975.0],[0.0,1345.0],[1380.0,1345.0],[1380.0,975.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"78/44","points":[[0.0,1250.0],[0.0,2720.0],[1380.0,2720.0],[1380.0,1250.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"93/44","points":[[0.0,-190.0],[0.0,1015.0],[1380.0,1015.0],[1380.0,-190.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"64/20","points":[[-190.0,1305.0],[-190.0,2910.0],[1570.0,2910.0],[1570.0,1305.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"94/20","points":[[0.0,1355.0],[0.0,2910.0],[1380.0,2910.0],[1380.0,1355.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"81/4","points":[[0.0,0.0],[0.0,2720.0],[1380.0,2720.0],[1380.0,0.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/44","points":[[605.0,2635.0],[605.0,2805.0],[775.0,2805.0],[775.0,2635.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/44","points":[[605.0,-85.0],[605.0,85.0],[775.0,85.0],[775.0,-85.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/44","points":[[1065.0,2635.0],[1065.0,2805.0],[1235.0,2805.0],[1235.0,2635.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/44","points":[[1065.0,-85.0],[1065.0,85.0],[1235.0,85.0],[1235.0,-85.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/44","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/44","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"65/20","points":[[340.0,1485.0],[340.0,2485.0],[1010.0,2485.0],[1010.0,1485.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"65/20","points":[[340.0,235.0],[340.0,885.0],[1010.0,885.0],[1010.0,235.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[380.0,2255.0],[380.0,2425.0],[550.0,2425.0],[550.0,2255.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[380.0,1915.0],[380.0,2085.0],[550.0,2085.0],[550.0,1915.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[380.0,1575.0],[380.0,1745.0],[550.0,1745.0],[550.0,1575.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[380.0,655.0],[380.0,825.0],[550.0,825.0],[550.0,655.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[380.0,315.0],[380.0,485.0],[550.0,485.0],[550.0,315.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[400.0,1075.0],[400.0,1245.0],[570.0,1245.0],[570.0,1075.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[800.0,2255.0],[800.0,2425.0],[970.0,2425.0],[970.0,2255.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[800.0,1915.0],[800.0,2085.0],[970.0,2085.0],[970.0,1915.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[800.0,1575.0],[800.0,1745.0],[970.0,1745.0],[970.0,1575.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[800.0,655.0],[800.0,825.0],[970.0,825.0],[970.0,655.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/44","points":[[800.0,315.0],[800.0,485.0],[970.0,485.0],[970.0,315.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"66/20","points":[[600.0,105.0],[600.0,995.0],[320.0,995.0],[320.0,1325.0],[600.0,1325.0],[600.0,2615.0],[750.0,2615.0],[750.0,105.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":false,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/20","points":[[720.0,255.0],[720.0,885.0],[820.0,885.0],[820.0,1485.0],[720.0,1485.0],[720.0,2465.0],[1050.0,2465.0],[1050.0,255.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":false,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/20","points":[[320.0,1075.0],[320.0,1315.0],[650.0,1315.0],[650.0,1075.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/20","points":[[0.0,2635.0],[0.0,2805.0],[1380.0,2805.0],[1380.0,2635.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/20","points":[[0.0,-85.0],[0.0,85.0],[1380.0,85.0],[1380.0,-85.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/20","points":[[320.0,5.0],[320.0,905.0],[550.0,905.0],[550.0,5.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/20","points":[[340.0,1495.0],[340.0,2675.0],[550.0,2675.0],[550.0,1495.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"64/16","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"64/16","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"122/16","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"122/16","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"68/16","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"68/16","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"68/16","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"68/16","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"68/20","points":[[0.0,2480.0],[0.0,2960.0],[1380.0,2960.0],[1380.0,2480.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"68/20","points":[[0.0,-240.0],[0.0,240.0],[1380.0,240.0],[1380.0,-240.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/16","points":[[360.0,1105.0],[360.0,1275.0],[530.0,1275.0],[530.0,1105.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/16","points":[[820.0,1445.0],[820.0,1615.0],[990.0,1615.0],[990.0,1445.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"},{"layer":"67/16","points":[[820.0,1105.0],[820.0,1275.0],[990.0,1275.0],[990.0,1105.0]],"path":["sky130_fd_sc_hd__inv_1"],"rect":true,"cell":"sky130_fd_sc_hd__inv_1"}],"labels":8,"digest":"18a9cfa399957c7c7b5fc75175e03fc921d56ecc6b8de8fae34ba301bb7914c4","reader":"KLayout","profile":null},{"name":"sky130_fd_sc_hd__nand2_1.gds","top":"sky130_fd_sc_hd__nand2_1","dbu":1.0,"shapes":[{"layer":"236/0","points":[[0.0,0.0],[0.0,2720.0],[1380.0,2720.0],[1380.0,0.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"64/16","points":[[140.0,2635.0],[140.0,2805.0],[310.0,2805.0],[310.0,2635.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"122/16","points":[[140.0,-85.0],[140.0,85.0],[310.0,85.0],[310.0,-85.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"68/16","points":[[140.0,-85.0],[140.0,85.0],[310.0,85.0],[310.0,-85.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"68/16","points":[[140.0,2635.0],[140.0,2805.0],[310.0,2805.0],[310.0,2635.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/20","points":[[0.0,-85.0],[0.0,85.0],[85.0,85.0],[85.0,885.0],[395.0,885.0],[395.0,85.0],[1380.0,85.0],[1380.0,-85.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":false,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/20","points":[[85.0,1495.0],[85.0,2635.0],[0.0,2635.0],[0.0,2805.0],[1380.0,2805.0],[1380.0,2635.0],[1295.0,2635.0],[1295.0,1495.0],[1035.0,1495.0],[1035.0,2635.0],[365.0,2635.0],[365.0,1495.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":false,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/20","points":[[600.0,255.0],[600.0,1485.0],[535.0,1485.0],[535.0,2465.0],[865.0,2465.0],[865.0,1485.0],[770.0,1485.0],[770.0,885.0],[1295.0,885.0],[1295.0,255.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":false,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/20","points":[[95.0,1055.0],[95.0,1325.0],[430.0,1325.0],[430.0,1055.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/20","points":[[940.0,1075.0],[940.0,1325.0],[1275.0,1325.0],[1275.0,1075.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"68/20","points":[[0.0,2480.0],[0.0,2960.0],[1380.0,2960.0],[1380.0,2480.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"68/20","points":[[0.0,-240.0],[0.0,240.0],[1380.0,240.0],[1380.0,-240.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[1035.0,295.0],[1035.0,465.0],[1205.0,465.0],[1205.0,295.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[1035.0,635.0],[1035.0,805.0],[1205.0,805.0],[1205.0,635.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[195.0,2255.0],[195.0,2425.0],[365.0,2425.0],[365.0,2255.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[195.0,1915.0],[195.0,2085.0],[365.0,2085.0],[365.0,1915.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[195.0,1575.0],[195.0,1745.0],[365.0,1745.0],[365.0,1575.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[195.0,635.0],[195.0,805.0],[365.0,805.0],[365.0,635.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[195.0,295.0],[195.0,465.0],[365.0,465.0],[365.0,295.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[615.0,2255.0],[615.0,2425.0],[785.0,2425.0],[785.0,2255.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[615.0,1915.0],[615.0,2085.0],[785.0,2085.0],[785.0,1915.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[615.0,1575.0],[615.0,1745.0],[785.0,1745.0],[785.0,1575.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[1020.0,1075.0],[1020.0,1245.0],[1190.0,1245.0],[1190.0,1075.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[1035.0,2255.0],[1035.0,2425.0],[1205.0,2425.0],[1205.0,2255.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[180.0,1075.0],[180.0,1245.0],[350.0,1245.0],[350.0,1075.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[1035.0,1915.0],[1035.0,2085.0],[1205.0,2085.0],[1205.0,1915.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/44","points":[[1035.0,1575.0],[1035.0,1745.0],[1205.0,1745.0],[1205.0,1575.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/20","points":[[835.0,105.0],[835.0,2615.0],[985.0,2615.0],[985.0,1325.0],[1275.0,1325.0],[1275.0,995.0],[985.0,995.0],[985.0,105.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":false,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"66/20","points":[[415.0,105.0],[415.0,995.0],[105.0,995.0],[105.0,1325.0],[415.0,1325.0],[415.0,2615.0],[565.0,2615.0],[565.0,105.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":false,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/16","points":[[1060.0,1105.0],[1060.0,1275.0],[1230.0,1275.0],[1230.0,1105.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/16","points":[[600.0,425.0],[600.0,595.0],[770.0,595.0],[770.0,425.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/16","points":[[600.0,765.0],[600.0,935.0],[770.0,935.0],[770.0,765.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/16","points":[[600.0,1105.0],[600.0,1275.0],[770.0,1275.0],[770.0,1105.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/16","points":[[140.0,1105.0],[140.0,1275.0],[310.0,1275.0],[310.0,1105.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"65/20","points":[[155.0,1485.0],[155.0,2485.0],[1245.0,2485.0],[1245.0,1485.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"65/20","points":[[155.0,235.0],[155.0,885.0],[1245.0,885.0],[1245.0,235.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/44","points":[[1065.0,2635.0],[1065.0,2805.0],[1235.0,2805.0],[1235.0,2635.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/44","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/44","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/44","points":[[605.0,2635.0],[605.0,2805.0],[775.0,2805.0],[775.0,2635.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/44","points":[[605.0,-85.0],[605.0,85.0],[775.0,85.0],[775.0,-85.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"67/44","points":[[1065.0,-85.0],[1065.0,85.0],[1235.0,85.0],[1235.0,-85.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"81/4","points":[[0.0,0.0],[0.0,2720.0],[1380.0,2720.0],[1380.0,0.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"94/20","points":[[0.0,1355.0],[0.0,2910.0],[1380.0,2910.0],[1380.0,1355.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"64/20","points":[[-190.0,1305.0],[-190.0,2910.0],[1570.0,2910.0],[1570.0,1305.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"93/44","points":[[0.0,-190.0],[0.0,1015.0],[1380.0,1015.0],[1380.0,-190.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"78/44","points":[[0.0,1250.0],[0.0,2720.0],[1380.0,2720.0],[1380.0,1250.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"},{"layer":"95/20","points":[[0.0,975.0],[0.0,1345.0],[1380.0,1345.0],[1380.0,975.0]],"path":["sky130_fd_sc_hd__nand2_1"],"rect":true,"cell":"sky130_fd_sc_hd__nand2_1"}],"labels":10,"digest":"4e7fa6255df901f59151791d6e8ff4c421b63c1ea3822d6d5d25b48221782a3a","reader":"KLayout","profile":null},{"name":"sky130_fd_sc_hd__dfrtp_1.gds","top":"sky130_fd_sc_hd__dfrtp_1","dbu":1.0,"shapes":[{"layer":"236/0","points":[[0.0,0.0],[0.0,2720.0],[9200.0,2720.0],[9200.0,0.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"95/20","points":[[5405.0,685.0],[5405.0,1050.0],[5055.0,1050.0],[5055.0,985.0],[4555.0,985.0],[4555.0,745.0],[4185.0,745.0],[4185.0,1050.0],[3280.0,1050.0],[3280.0,715.0],[2910.0,715.0],[2910.0,745.0],[1425.0,745.0],[1425.0,975.0],[0.0,975.0],[0.0,1345.0],[565.0,1345.0],[565.0,1420.0],[1600.0,1420.0],[1600.0,1650.0],[2510.0,1650.0],[2510.0,1925.0],[2880.0,1925.0],[2880.0,1420.0],[6080.0,1420.0],[6080.0,1925.0],[6450.0,1925.0],[6450.0,1420.0],[7470.0,1420.0],[7470.0,1845.0],[7840.0,1845.0],[7840.0,1345.0],[9200.0,1345.0],[9200.0,975.0],[7455.0,975.0],[7455.0,935.0],[6975.0,935.0],[6975.0,795.0],[6605.0,795.0],[6605.0,925.0],[5775.0,925.0],[5775.0,685.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"95/20","points":[[3755.0,1365.0],[3755.0,1795.0],[4195.0,1795.0],[4195.0,1365.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"94/20","points":[[8155.0,1355.0],[8155.0,1935.0],[5825.0,1935.0],[5825.0,1515.0],[4885.0,1515.0],[4885.0,1935.0],[1350.0,1935.0],[1350.0,1685.0],[0.0,1685.0],[0.0,2910.0],[9200.0,2910.0],[9200.0,1355.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"93/44","points":[[0.0,-190.0],[0.0,1015.0],[9200.0,1015.0],[9200.0,-190.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/16","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/16","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"64/16","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"122/16","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[3745.0,735.0],[3745.0,965.0],[4395.0,965.0],[4395.0,920.0],[7335.0,920.0],[7335.0,965.0],[7635.0,965.0],[7635.0,735.0],[7345.0,735.0],[7345.0,780.0],[4395.0,780.0],[4395.0,735.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[2845.0,1755.0],[2845.0,1800.0],[1185.0,1800.0],[1185.0,1940.0],[2845.0,1940.0],[2845.0,1985.0],[3135.0,1985.0],[3135.0,1940.0],[6075.0,1940.0],[6075.0,1800.0],[3135.0,1800.0],[3135.0,1755.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[2385.0,1075.0],[2385.0,1120.0],[820.0,1120.0],[820.0,1260.0],[2385.0,1260.0],[2385.0,1305.0],[2675.0,1305.0],[2675.0,1260.0],[6045.0,1260.0],[6045.0,1120.0],[2675.0,1120.0],[2675.0,1075.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[0.0,-240.0],[0.0,240.0],[9200.0,240.0],[9200.0,-240.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[0.0,2480.0],[0.0,2960.0],[9200.0,2960.0],[9200.0,2480.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[955.0,1755.0],[955.0,1985.0],[1245.0,1985.0],[1245.0,1755.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[5965.0,1755.0],[5965.0,1985.0],[6255.0,1985.0],[6255.0,1755.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[5965.0,1075.0],[5965.0,1305.0],[6255.0,1305.0],[6255.0,1075.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[550.0,1075.0],[550.0,1305.0],[840.0,1305.0],[840.0,1075.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"68/20","points":[[7045.0,910.0],[7045.0,1280.0],[7335.0,1280.0],[7335.0,910.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[7615.0,105.0],[7615.0,1495.0],[7520.0,1495.0],[7520.0,1825.0],[7580.0,1825.0],[7580.0,2615.0],[7730.0,2615.0],[7730.0,1825.0],[7790.0,1825.0],[7790.0,1495.0],[7765.0,1495.0],[7765.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[395.0,105.0],[395.0,730.0],[230.0,730.0],[230.0,995.0],[110.0,995.0],[110.0,1325.0],[230.0,1325.0],[230.0,1740.0],[395.0,1740.0],[395.0,2585.0],[545.0,2585.0],[545.0,1590.0],[380.0,1590.0],[380.0,880.0],[545.0,880.0],[545.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[815.0,105.0],[815.0,1100.0],[590.0,1100.0],[590.0,1370.0],[815.0,1370.0],[815.0,2585.0],[965.0,2585.0],[965.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[2090.0,105.0],[2090.0,1300.0],[1655.0,1300.0],[1655.0,1630.0],[2150.0,1630.0],[2150.0,2615.0],[2300.0,2615.0],[2300.0,1480.0],[2240.0,1480.0],[2240.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[2565.0,105.0],[2565.0,765.0],[2450.0,765.0],[2450.0,1095.0],[2565.0,1095.0],[2565.0,1395.0],[3105.0,1395.0],[3105.0,2615.0],[3255.0,2615.0],[3255.0,1245.0],[2720.0,1245.0],[2720.0,765.0],[2715.0,765.0],[2715.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[2530.0,1605.0],[2530.0,1875.0],[2610.0,1875.0],[2610.0,2615.0],[2760.0,2615.0],[2760.0,1875.0],[2860.0,1875.0],[2860.0,1605.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[3045.0,105.0],[3045.0,765.0],[2930.0,765.0],[2930.0,1035.0],[3260.0,1035.0],[3260.0,765.0],[3195.0,765.0],[3195.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[4235.0,105.0],[4235.0,1095.0],[4505.0,1095.0],[4505.0,765.0],[4385.0,765.0],[4385.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[4895.0,105.0],[4895.0,1005.0],[4715.0,1005.0],[4715.0,1335.0],[4895.0,1335.0],[4895.0,1570.0],[5275.0,1570.0],[5275.0,2615.0],[5425.0,2615.0],[5425.0,1420.0],[5045.0,1420.0],[5045.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[5390.0,105.0],[5390.0,1035.0],[5725.0,1035.0],[5725.0,705.0],[5540.0,705.0],[5540.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[5935.0,105.0],[5935.0,1185.0],[5875.0,1185.0],[5875.0,1245.0],[5770.0,1245.0],[5770.0,2615.0],[5920.0,2615.0],[5920.0,1395.0],[6020.0,1395.0],[6020.0,1335.0],[6085.0,1335.0],[6085.0,1275.0],[6205.0,1275.0],[6205.0,945.0],[6085.0,945.0],[6085.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[6130.0,1575.0],[6130.0,1905.0],[6200.0,1905.0],[6200.0,2615.0],[6350.0,2615.0],[6350.0,1905.0],[6400.0,1905.0],[6400.0,1575.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[6415.0,105.0],[6415.0,965.0],[6620.0,965.0],[6620.0,2615.0],[6770.0,2615.0],[6770.0,1145.0],[6925.0,1145.0],[6925.0,815.0],[6565.0,815.0],[6565.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[7160.0,105.0],[7160.0,955.0],[7135.0,955.0],[7135.0,1285.0],[7160.0,1285.0],[7160.0,2615.0],[7310.0,2615.0],[7310.0,1285.0],[7405.0,1285.0],[7405.0,955.0],[7310.0,955.0],[7310.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[8655.0,105.0],[8655.0,995.0],[8510.0,995.0],[8510.0,1325.0],[8655.0,1325.0],[8655.0,2615.0],[8805.0,2615.0],[8805.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[3805.0,1445.0],[3805.0,1775.0],[4080.0,1775.0],[4080.0,1445.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[3875.0,105.0],[3875.0,1515.0],[4025.0,1515.0],[4025.0,105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[3805.0,1760.0],[3805.0,2615.0],[3955.0,2615.0],[3955.0,1760.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/20","points":[[4290.0,1055.0],[4290.0,2615.0],[4440.0,2615.0],[4440.0,1055.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"64/20","points":[[-190.0,1305.0],[-190.0,2910.0],[9390.0,2910.0],[9390.0,1305.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"81/4","points":[[0.0,0.0],[0.0,2720.0],[9200.0,2720.0],[9200.0,0.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[150.0,1445.0],[150.0,1615.0],[320.0,1615.0],[320.0,1445.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[150.0,1105.0],[150.0,1275.0],[320.0,1275.0],[320.0,1105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[1525.0,1445.0],[1525.0,1615.0],[1695.0,1615.0],[1695.0,1445.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[7405.0,1105.0],[7405.0,1275.0],[7575.0,1275.0],[7575.0,1105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[7405.0,765.0],[7405.0,935.0],[7575.0,935.0],[7575.0,765.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[8880.0,2125.0],[8880.0,2295.0],[9050.0,2295.0],[9050.0,2125.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[8880.0,1785.0],[8880.0,1955.0],[9050.0,1955.0],[9050.0,1785.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[8880.0,1445.0],[8880.0,1615.0],[9050.0,1615.0],[9050.0,1445.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/16","points":[[8880.0,425.0],[8880.0,595.0],[9050.0,595.0],[9050.0,425.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"78/44","points":[[0.0,1250.0],[0.0,2720.0],[9200.0,2720.0],[9200.0,1250.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[605.0,2635.0],[605.0,2805.0],[775.0,2805.0],[775.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[7965.0,2635.0],[7965.0,2805.0],[8135.0,2805.0],[8135.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[7965.0,-85.0],[7965.0,85.0],[8135.0,85.0],[8135.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[8425.0,2635.0],[8425.0,2805.0],[8595.0,2805.0],[8595.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[145.0,-85.0],[145.0,85.0],[315.0,85.0],[315.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[145.0,2635.0],[145.0,2805.0],[315.0,2805.0],[315.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[8885.0,2635.0],[8885.0,2805.0],[9055.0,2805.0],[9055.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[8885.0,-85.0],[8885.0,85.0],[9055.0,85.0],[9055.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[610.0,1105.0],[610.0,1275.0],[780.0,1275.0],[780.0,1105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[605.0,-85.0],[605.0,85.0],[775.0,85.0],[775.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[1065.0,2635.0],[1065.0,2805.0],[1235.0,2805.0],[1235.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[1015.0,1785.0],[1015.0,1955.0],[1185.0,1955.0],[1185.0,1785.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[1065.0,-85.0],[1065.0,85.0],[1235.0,85.0],[1235.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[1525.0,2635.0],[1525.0,2805.0],[1695.0,2805.0],[1695.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[1525.0,-85.0],[1525.0,85.0],[1695.0,85.0],[1695.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[1985.0,2635.0],[1985.0,2805.0],[2155.0,2805.0],[2155.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[1985.0,-85.0],[1985.0,85.0],[2155.0,85.0],[2155.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[2445.0,2635.0],[2445.0,2805.0],[2615.0,2805.0],[2615.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[2445.0,1105.0],[2445.0,1275.0],[2615.0,1275.0],[2615.0,1105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[2445.0,-85.0],[2445.0,85.0],[2615.0,85.0],[2615.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[2905.0,2635.0],[2905.0,2805.0],[3075.0,2805.0],[3075.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[2905.0,1785.0],[2905.0,1955.0],[3075.0,1955.0],[3075.0,1785.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[2905.0,-85.0],[2905.0,85.0],[3075.0,85.0],[3075.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[3365.0,2635.0],[3365.0,2805.0],[3535.0,2805.0],[3535.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[3365.0,-85.0],[3365.0,85.0],[3535.0,85.0],[3535.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[3825.0,2635.0],[3825.0,2805.0],[3995.0,2805.0],[3995.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[4165.0,765.0],[4165.0,935.0],[4335.0,935.0],[4335.0,765.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[3825.0,-85.0],[3825.0,85.0],[3995.0,85.0],[3995.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[4285.0,2635.0],[4285.0,2805.0],[4455.0,2805.0],[4455.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[4285.0,-85.0],[4285.0,85.0],[4455.0,85.0],[4455.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[4745.0,2635.0],[4745.0,2805.0],[4915.0,2805.0],[4915.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[4745.0,-85.0],[4745.0,85.0],[4915.0,85.0],[4915.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[5205.0,2635.0],[5205.0,2805.0],[5375.0,2805.0],[5375.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[5205.0,-85.0],[5205.0,85.0],[5375.0,85.0],[5375.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[5665.0,2635.0],[5665.0,2805.0],[5835.0,2805.0],[5835.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[6025.0,1785.0],[6025.0,1955.0],[6195.0,1955.0],[6195.0,1785.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[6025.0,1105.0],[6025.0,1275.0],[6195.0,1275.0],[6195.0,1105.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[6125.0,-85.0],[6125.0,85.0],[6295.0,85.0],[6295.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[6585.0,2635.0],[6585.0,2805.0],[6755.0,2805.0],[6755.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[6585.0,-85.0],[6585.0,85.0],[6755.0,85.0],[6755.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[7045.0,2635.0],[7045.0,2805.0],[7215.0,2805.0],[7215.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[7405.0,765.0],[7405.0,935.0],[7575.0,935.0],[7575.0,765.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[7045.0,-85.0],[7045.0,85.0],[7215.0,85.0],[7215.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[7505.0,2635.0],[7505.0,2805.0],[7675.0,2805.0],[7675.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[7505.0,-85.0],[7505.0,85.0],[7675.0,85.0],[7675.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[8425.0,-85.0],[8425.0,85.0],[8595.0,85.0],[8595.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[5665.0,-85.0],[5665.0,85.0],[5835.0,85.0],[5835.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[6125.0,2635.0],[6125.0,2805.0],[6295.0,2805.0],[6295.0,2635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[3805.0,765.0],[3805.0,935.0],[3975.0,935.0],[3975.0,765.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/44","points":[[7105.0,1080.0],[7105.0,1250.0],[7275.0,1250.0],[7275.0,1080.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[670.0,1150.0],[670.0,1320.0],[840.0,1320.0],[840.0,1150.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[595.0,295.0],[595.0,465.0],[765.0,465.0],[765.0,295.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[595.0,2135.0],[595.0,2305.0],[765.0,2305.0],[765.0,2135.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[175.0,425.0],[175.0,595.0],[345.0,595.0],[345.0,425.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[1015.0,1875.0],[1015.0,2045.0],[1185.0,2045.0],[1185.0,1875.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[1015.0,2215.0],[1015.0,2385.0],[1185.0,2385.0],[1185.0,2215.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[160.0,1075.0],[160.0,1245.0],[330.0,1245.0],[330.0,1075.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[2500.0,845.0],[2500.0,1015.0],[2670.0,1015.0],[2670.0,845.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[2610.0,1655.0],[2610.0,1825.0],[2780.0,1825.0],[2780.0,1655.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[2815.0,2245.0],[2815.0,2415.0],[2985.0,2415.0],[2985.0,2245.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[175.0,1875.0],[175.0,2045.0],[345.0,2045.0],[345.0,1875.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[175.0,2215.0],[175.0,2385.0],[345.0,2385.0],[345.0,2215.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[1930.0,2255.0],[1930.0,2425.0],[2100.0,2425.0],[2100.0,2255.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[2290.0,305.0],[2290.0,475.0],[2460.0,475.0],[2460.0,305.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[2350.0,2215.0],[2350.0,2385.0],[2520.0,2385.0],[2520.0,2215.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[1705.0,1380.0],[1705.0,1550.0],[1875.0,1550.0],[1875.0,1380.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[1625.0,275.0],[1625.0,445.0],[1795.0,445.0],[1795.0,275.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[1015.0,425.0],[1015.0,595.0],[1185.0,595.0],[1185.0,425.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[2825.0,305.0],[2825.0,475.0],[2995.0,475.0],[2995.0,305.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[3010.0,815.0],[3010.0,985.0],[3180.0,985.0],[3180.0,815.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[3855.0,1525.0],[3855.0,1695.0],[4025.0,1695.0],[4025.0,1525.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[4070.0,2205.0],[4070.0,2375.0],[4240.0,2375.0],[4240.0,2205.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[4285.0,845.0],[4285.0,1015.0],[4455.0,1015.0],[4455.0,845.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[4490.0,2125.0],[4490.0,2295.0],[4660.0,2295.0],[4660.0,2125.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[4555.0,295.0],[4555.0,465.0],[4725.0,465.0],[4725.0,295.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[4765.0,1085.0],[4765.0,1255.0],[4935.0,1255.0],[4935.0,1085.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[5055.0,2255.0],[5055.0,2425.0],[5225.0,2425.0],[5225.0,2255.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[5115.0,275.0],[5115.0,445.0],[5285.0,445.0],[5285.0,275.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[5495.0,2215.0],[5495.0,2385.0],[5665.0,2385.0],[5665.0,2215.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[5505.0,785.0],[5505.0,955.0],[5675.0,955.0],[5675.0,785.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[5665.0,295.0],[5665.0,465.0],[5835.0,465.0],[5835.0,295.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[5980.0,2250.0],[5980.0,2420.0],[6150.0,2420.0],[6150.0,2250.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[5985.0,1025.0],[5985.0,1195.0],[6155.0,1195.0],[6155.0,1025.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[6180.0,1655.0],[6180.0,1825.0],[6350.0,1825.0],[6350.0,1655.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[6705.0,895.0],[6705.0,1065.0],[6875.0,1065.0],[6875.0,895.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[6725.0,275.0],[6725.0,445.0],[6895.0,445.0],[6895.0,275.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[6940.0,2255.0],[6940.0,2425.0],[7110.0,2425.0],[7110.0,2255.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[7185.0,1035.0],[7185.0,1205.0],[7355.0,1205.0],[7355.0,1035.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[7360.0,2125.0],[7360.0,2295.0],[7530.0,2295.0],[7530.0,2125.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[7570.0,1575.0],[7570.0,1745.0],[7740.0,1745.0],[7740.0,1575.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[7790.0,2255.0],[7790.0,2425.0],[7960.0,2425.0],[7960.0,2255.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[7815.0,375.0],[7815.0,545.0],[7985.0,545.0],[7985.0,375.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[8435.0,2255.0],[8435.0,2425.0],[8605.0,2425.0],[8605.0,2255.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[8435.0,1915.0],[8435.0,2085.0],[8605.0,2085.0],[8605.0,1915.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[8435.0,295.0],[8435.0,465.0],[8605.0,465.0],[8605.0,295.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[8560.0,1075.0],[8560.0,1245.0],[8730.0,1245.0],[8730.0,1075.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[8855.0,2075.0],[8855.0,2245.0],[9025.0,2245.0],[9025.0,2075.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[8855.0,1735.0],[8855.0,1905.0],[9025.0,1905.0],[9025.0,1735.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[8855.0,545.0],[8855.0,715.0],[9025.0,715.0],[9025.0,545.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"66/44","points":[[3585.0,2125.0],[3585.0,2295.0],[3755.0,2295.0],[3755.0,2125.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"65/20","points":[[5015.0,1645.0],[5015.0,2485.0],[8000.0,2485.0],[8000.0,2065.0],[5695.0,2065.0],[5695.0,1645.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"65/20","points":[[8405.0,1485.0],[8405.0,1845.0],[8325.0,1845.0],[8325.0,2485.0],[9065.0,2485.0],[9065.0,1485.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"65/20","points":[[8295.0,235.0],[8295.0,655.0],[8405.0,655.0],[8405.0,885.0],[9065.0,885.0],[9065.0,235.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"65/20","points":[[1565.0,235.0],[1565.0,655.0],[2490.0,655.0],[2490.0,595.0],[3285.0,595.0],[3285.0,655.0],[4645.0,655.0],[4645.0,875.0],[5315.0,875.0],[5315.0,595.0],[6165.0,595.0],[6165.0,655.0],[8025.0,655.0],[8025.0,235.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"65/20","points":[[1890.0,2065.0],[1890.0,2485.0],[3335.0,2485.0],[3335.0,2480.0],[3330.0,2480.0],[3330.0,2065.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"65/20","points":[[135.0,1815.0],[135.0,2455.0],[1225.0,2455.0],[1225.0,1815.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"65/20","points":[[135.0,235.0],[135.0,655.0],[1225.0,655.0],[1225.0,235.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"65/20","points":[[3305.0,2065.0],[3305.0,2485.0],[4700.0,2485.0],[4700.0,2065.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[90.0,345.0],[90.0,805.0],[610.0,805.0],[610.0,1795.0],[90.0,1795.0],[90.0,2465.0],[345.0,2465.0],[345.0,1965.0],[840.0,1965.0],[840.0,635.0],[345.0,635.0],[345.0,345.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[2045.0,305.0],[2045.0,2005.0],[2270.0,2005.0],[2270.0,2465.0],[2520.0,2465.0],[2520.0,2135.0],[2440.0,2135.0],[2440.0,1835.0],[2215.0,1835.0],[2215.0,475.0],[2540.0,475.0],[2540.0,305.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[2905.0,765.0],[2905.0,1575.0],[2610.0,1575.0],[2610.0,1965.0],[3075.0,1965.0],[3075.0,985.0],[3260.0,985.0],[3260.0,765.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[2745.0,305.0],[2745.0,475.0],[3430.0,475.0],[3430.0,1185.0],[3245.0,1185.0],[3245.0,2135.0],[2735.0,2135.0],[2735.0,2465.0],[3415.0,2465.0],[3415.0,1355.0],[4935.0,1355.0],[4935.0,1005.0],[4765.0,1005.0],[4765.0,1185.0],[3600.0,1185.0],[3600.0,305.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[8855.0,265.0],[8855.0,795.0],[8900.0,795.0],[8900.0,1445.0],[8855.0,1445.0],[8855.0,2325.0],[9110.0,2325.0],[9110.0,265.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[5015.0,275.0],[5015.0,835.0],[5105.0,835.0],[5105.0,2005.0],[5495.0,2005.0],[5495.0,2465.0],[5665.0,2465.0],[5665.0,1835.0],[5275.0,1835.0],[5275.0,445.0],[5365.0,445.0],[5365.0,275.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[5465.0,705.0],[5465.0,1665.0],[5970.0,1665.0],[5970.0,1955.0],[6430.0,1955.0],[6430.0,1655.0],[6140.0,1655.0],[6140.0,1495.0],[5675.0,1495.0],[5675.0,705.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[7405.0,635.0],[7405.0,1035.0],[7105.0,1035.0],[7105.0,1405.0],[7645.0,1405.0],[7645.0,635.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[5585.0,255.0],[5585.0,535.0],[6365.0,535.0],[6365.0,1485.0],[6600.0,1485.0],[6600.0,2125.0],[5900.0,2125.0],[5900.0,2465.0],[6770.0,2465.0],[6770.0,1745.0],[7820.0,1745.0],[7820.0,1575.0],[6770.0,1575.0],[6770.0,1315.0],[6535.0,1315.0],[6535.0,255.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[1850.0,2175.0],[1850.0,2635.0],[0.0,2635.0],[0.0,2805.0],[9200.0,2805.0],[9200.0,2635.0],[2100.0,2635.0],[2100.0,2175.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[7065.0,295.0],[7065.0,695.0],[6705.0,695.0],[6705.0,1145.0],[6925.0,1145.0],[6925.0,865.0],[7235.0,865.0],[7235.0,465.0],[7815.0,465.0],[7815.0,1295.0],[7990.0,1295.0],[7990.0,1915.0],[7360.0,1915.0],[7360.0,2375.0],[7530.0,2375.0],[7530.0,2085.0],[8160.0,2085.0],[8160.0,1325.0],[8730.0,1325.0],[8730.0,995.0],[8140.0,995.0],[8140.0,820.0],[8135.0,820.0],[8135.0,295.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[3585.0,1865.0],[3585.0,2375.0],[3755.0,2375.0],[3755.0,2035.0],[4490.0,2035.0],[4490.0,2375.0],[4660.0,2375.0],[4660.0,1865.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":false,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[90.0,975.0],[90.0,1625.0],[440.0,1625.0],[440.0,975.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[1015.0,345.0],[1015.0,2465.0],[1185.0,2465.0],[1185.0,345.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[1415.0,615.0],[1415.0,1665.0],[1875.0,1665.0],[1875.0,615.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[7710.0,2255.0],[7710.0,2700.0],[8040.0,2700.0],[8040.0,2255.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[2385.0,765.0],[2385.0,1385.0],[2735.0,1385.0],[2735.0,765.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[3805.0,765.0],[3805.0,1015.0],[4595.0,1015.0],[4595.0,765.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[5845.0,705.0],[5845.0,1325.0],[6195.0,1325.0],[6195.0,705.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[4955.0,2175.0],[4955.0,2675.0],[5325.0,2675.0],[5325.0,2175.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[0.0,-85.0],[0.0,85.0],[9200.0,85.0],[9200.0,-85.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[1545.0,-30.0],[1545.0,445.0],[1875.0,445.0],[1875.0,-30.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[3775.0,1525.0],[3775.0,1695.0],[5130.0,1695.0],[5130.0,1525.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[3990.0,2205.0],[3990.0,2690.0],[4320.0,2690.0],[4320.0,2205.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[8380.0,50.0],[8380.0,545.0],[8685.0,545.0],[8685.0,50.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[6940.0,2175.0],[6940.0,2690.0],[7190.0,2690.0],[7190.0,2175.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[8380.0,1495.0],[8380.0,2710.0],[8685.0,2710.0],[8685.0,1495.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[6705.0,65.0],[6705.0,525.0],[6895.0,525.0],[6895.0,65.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[4475.0,55.0],[4475.0,545.0],[4805.0,545.0],[4805.0,55.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[515.0,60.0],[515.0,465.0],[845.0,465.0],[845.0,60.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[515.0,2135.0],[515.0,2665.0],[845.0,2665.0],[845.0,2135.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"},{"layer":"67/20","points":[[1355.0,1665.0],[1355.0,2450.0],[1680.0,2450.0],[1680.0,1665.0]],"path":["sky130_fd_sc_hd__dfrtp_1"],"rect":true,"cell":"sky130_fd_sc_hd__dfrtp_1"}],"labels":14,"digest":"b4a6eb777d472a888bb7bfafff997379f47188f57f4655876b1a6f03791be741","reader":"KLayout","profile":null}],"license":"\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"}</script>
+<script>
+// Rectangular L1 process model. Length in nm, resistance in Ω, capacitance in fF.
+"use strict";
+const Analysis = (() => {
+  const ROLES = ["M1", "V1", "M2"];
+  const EPS0 = 8.8541878128e-6; // fF / nm
+  const EDGE = ["左", "下", "右", "上"];
+  const clean = (x) => +x.toFixed(8);
+  const sub = (a, b) => clean(a - b);
+  const center = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+  const size = (b) => [sub(b[2], b[0]), sub(b[3], b[1])];
+  const resize = (b, ds) => b.map((x, i) => clean(x + ((i < 2 ? -1 : 1) * ds[i % 2]) / 2));
+  const move = (b, d) => b.map((x, i) => x + d[i % 2]);
+  const interval = (low, typ, high) => ({ low, typ, high });
+
+  function bbox(points) {
+    const box = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of points) {
+      box[0] = Math.min(box[0], x);
+      box[1] = Math.min(box[1], y);
+      box[2] = Math.max(box[2], x);
+      box[3] = Math.max(box[3], y);
+    }
+    return box;
+  }
+
+  // Lengths of the two connected line segments through a user-selected point.
+  // The half-open edge test avoids double counting vertices. No process model is
+  // inferred from a chord. A point on a boundary is deliberately not measured.
+  function sectionAt(points, point) {
+    if (!point) return null;
+    const [x, y] = point;
+    if (
+      points.some(([a, b], i) => {
+        const [c, d] = points[(i + 1) % points.length];
+        return (
+          Math.abs((x - a) * (d - b) - (y - b) * (c - a)) < 1e-7 &&
+          x >= Math.min(a, c) &&
+          x <= Math.max(a, c) &&
+          y >= Math.min(b, d) &&
+          y <= Math.max(b, d)
+        );
+      })
+    )
+      return null;
+    const axes = [0, 1].map((i) => {
+      const j = 1 - i,
+        crossings = [];
+      for (let k = 0; k < points.length; k++) {
+        const a = points[k],
+          b = points[(k + 1) % points.length];
+        if (a[j] > point[j] !== b[j] > point[j])
+          crossings.push(a[i] + ((point[j] - a[j]) * (b[i] - a[i])) / (b[j] - a[j]));
+      }
+      crossings.sort((a, b) => a - b);
+      for (let k = 1; k < crossings.length; k += 2) {
+        const start = crossings[k - 1],
+          end = crossings[k];
+        if (start < point[i] && point[i] < end) return { start, end, length: sub(end, start) };
+      }
+      return null;
+    });
+    return axes.every(Boolean) ? axes : null;
+  }
+
+  function validateProfile(p) {
+    if (!p || p.version !== "L1-2.0" || typeof p.source !== "string" || !p.source.trim())
+      throw Error("工程設定の version または source が不正です");
+    const assigned = new Set();
+    const pairKeys = ["M1/V1", "M2/V1", "M1/M2"];
+    function only(record, fields) {
+      if (
+        !record ||
+        typeof record !== "object" ||
+        Array.isArray(record) ||
+        Object.keys(record).some((key) => !fields.includes(key))
+      )
+        throw Error("未対応の工程設定項目です");
+    }
+    only(p, ["version", "source", "layers", "pairs"]);
+    only(p.layers, ROLES);
+    only(p.pairs, pairKeys);
+    function validate(record, keys, isLayer = false) {
+      only(record, isLayer ? ["layer", ...keys] : keys);
+      for (const k of keys) {
+        const v = record?.[k];
+        const positive = ["rho", "thickness", "epsilon", "gap", "maxR"].includes(k);
+        if (!Number.isFinite(v) || Math.abs(v) > 1e8 || (k !== "bias" && v < 0) || (positive && v === 0))
+          throw Error(k + " の値または単位を確認してください");
+      }
+    }
+    for (const role of ROLES) {
+      const item = p.layers?.[role];
+      if (item?.layer !== null) {
+        if (
+          typeof item?.layer !== "string" ||
+          !/^\d{1,5}\/\d{1,5}$/.test(item.layer) ||
+          assigned.has(item.layer)
+        )
+          throw Error("GDSレイヤーの割り当てが不正または重複しています");
+        assigned.add(item.layer);
+      }
+      validate(
+        item,
+        [
+          "bias",
+          "cd",
+          "rho",
+          "thickness",
+          "thicknessTol",
+          "gdrWidth",
+          "minWidth",
+          "gdrSpace",
+          "minSpace",
+          "maxR",
+          role === "V1" ? "contact" : "epsilon",
+        ],
+        true,
+      );
+      if (item.thicknessTol >= item.thickness)
+        throw Error(role + " 膜厚・高さの最小値は正の数にしてください");
+    }
+    for (const name of pairKeys) {
+      const item = p.pairs?.[name];
+      validate(item, [
+        "overlayX",
+        "overlayY",
+        ...(name === "M1/M2" ? ["gap", "gapTol", "epsilon"] : ["minArea", "enclosure"]),
+      ]);
+      if (name === "M1/M2" && item.gapTol >= item.gap) throw Error("絶縁膜厚の最小値は正の数にしてください");
+    }
+    return p;
+  }
+
+  function roleOf(profile, layer) {
+    return ROLES.find((r) => profile?.layers[r].layer === layer) || null;
+  }
+
+  // Stable ordering across both readers, independent of the layer table order.
+  function prepare(raw, profile) {
+    if (profile) validateProfile(profile);
+    const items = raw.map((s) => ({ ...s, box: bbox(s.points), role: roleOf(profile, s.layer) }));
+    items.sort((a, b) => {
+      const ca = center(a.box),
+        cb = center(b.box);
+      return (
+        a.layer.localeCompare(b.layer, "en", { numeric: true }) ||
+        (a.role === "M2" ? ca[0] - cb[0] || ca[1] - cb[1] : ca[1] - cb[1] || ca[0] - cb[0])
+      );
+    });
+    const counts = new Map();
+    return items.map((s, i) => {
+      const n = (counts.get(s.layer) || 0) + 1;
+      counts.set(s.layer, n);
+      return { ...s, index: i, id: (s.role || s.layer) + "-" + String(n).padStart(2, "0") };
+    });
+  }
+
+  function rule(label, value, limit, unit = "nm", lower = true, stage = "加工後") {
+    const margin = value == null ? null : (value - limit) * (lower ? 1 : -1);
+    const exact = margin != null && Math.abs(margin) < 1e-10 ? 0 : margin;
+    return {
+      label,
+      stage,
+      value,
+      unit,
+      limit,
+      op: lower ? "≥" : "≤",
+      margin: exact,
+      state: exact == null ? "UNKNOWN" : exact < 0 ? "FAIL" : "PASS",
+    };
+  }
+
+  function single(shape, profile) {
+    const { box, role, rect } = shape;
+    const dims = size(box);
+    const via = role === "V1";
+    const axis = dims[0] < dims[1] ? 0 : 1;
+    const model = role ? profile.layers[role] : null;
+    const result = { shape, model, axis, via, dims, rules: [], reason: null };
+    if (!rect || !model) {
+      result.reason = !rect
+        ? "矩形以外の図形です。加工後の形状と抵抗はモデルの対象外です。"
+        : "工程条件が未設定です。レイヤーを割り当てると試算できます。";
+      return result;
+    }
+    const designWidth = dims[axis];
+    result.rules.push(
+      rule(via ? "設計Via寸法" : "設計配線幅", designWidth, model.gdrWidth, "nm", true, "GDR"),
+    );
+    function corner(delta) {
+      const ds = dims.map((_, i) => (via || i === axis ? delta : 0));
+      return resize(box, ds);
+    }
+    const boxes = interval(corner(model.bias - model.cd), corner(model.bias), corner(model.bias + model.cd));
+    const widths = interval(size(boxes.low)[axis], size(boxes.typ)[axis], size(boxes.high)[axis]);
+    result.width = widths;
+    result.rules.push(rule(via ? "最小Via寸法" : "最小配線幅", widths.low, model.minWidth));
+    if (widths.low <= 0) {
+      result.reason = "最小寸法が 0 nm 以下です。断線・消失の可能性があります。";
+      return result;
+    }
+    result.boxes = boxes;
+    if (!via && widths.high >= dims[1 - axis]) {
+      result.reason = "最大幅が長さ以上です。均一な直線配線として抵抗を評価できません。";
+      return result;
+    }
+    const t = model.thickness,
+      dt = model.thicknessTol;
+    result.thickness = interval(t - dt, t, t + dt);
+    function resistance(b, z) {
+      const d = size(b);
+      return via
+        ? (model.rho * z) / (d[0] * d[1]) + model.contact
+        : (model.rho * d[1 - axis]) / (d[axis] * z);
+    }
+    result.resistance = interval(
+      resistance(boxes.high, via ? t - dt : t + dt),
+      resistance(boxes.typ, t),
+      resistance(boxes.low, via ? t + dt : t - dt),
+    );
+    result.rules.push(
+      rule(via ? "最大Via抵抗" : "最大配線抵抗", result.resistance.high, model.maxR, "Ω", false),
+    );
+    return result;
+  }
+
+  // Projections of closed rectangles at a specified corner. Distances are in XY.
+  function geometry(a, b) {
+    const signed = [0, 1].map((i) => sub(Math.min(a[i + 2], b[i + 2]), Math.max(a[i], b[i])));
+    const overlap = signed.map((v) => Math.max(0, v));
+    return {
+      overlap,
+      area: overlap[0] * overlap[1],
+      distance: Math.hypot(...signed.map((v) => Math.min(0, v))),
+      edges: [sub(b[0], a[0]), sub(b[1], a[1]), sub(a[2], b[2]), sub(a[3], b[3])],
+    };
+  }
+
+  // Overlay is defined as the allowed displacement of B relative to A, per axis.
+  // Moving away in both axes gives the smallest overlap, moving closer the largest.
+  function extremes(A, B, ov) {
+    const ac = center(A.typ),
+      bc = center(B.typ);
+    const far = ov.map((v, i) => (bc[i] < ac[i] ? -v : v));
+    const near = ov.map((v, i) => Math.sign(ac[i] - bc[i]) * Math.min(v, Math.abs(ac[i] - bc[i])));
+    const smallest = geometry(A.low, move(B.low, far));
+    const largest = geometry(A.high, move(B.high, near));
+    const nominal = geometry(A.typ, B.typ);
+    const edges = geometry(A.low, B.high).edges.map((v, i) => sub(v, ov[i % 2]));
+    const enclosure = Math.min(...edges);
+    const limiting = edges.indexOf(enclosure);
+    const displacement = [...far];
+    displacement[limiting % 2] = limiting < 2 ? -ov[limiting] : ov[limiting % 2];
+    return {
+      area: interval(smallest.area, nominal.area, largest.area),
+      distance: interval(largest.distance, nominal.distance, smallest.distance),
+      overlap: [0, 1].map((i) => interval(smallest.overlap[i], nominal.overlap[i], largest.overlap[i])),
+      enclosure: interval(
+        enclosure,
+        Math.min(...nominal.edges),
+        Math.min(...geometry(A.high, move(B.low, near)).edges),
+      ),
+      edges,
+      limiting,
+      displacement,
+      worstEnclosure: [A.low, move(B.high, displacement)],
+      worstArea: [A.low, move(B.low, far)],
+      nearest: [A.high, move(B.high, near)],
+    };
+  }
+
+  function pair(first, second, profile, others = []) {
+    // For enclosure the metal is always A, independent of click order.
+    let a = first,
+      b = second;
+    if (a.via && !b.via) [a, b] = [b, a];
+    const same = a.shape.layer === b.shape.layer;
+    const via = b.via && !same;
+    const design = geometry(a.shape.box, b.shape.box);
+    const result = { a, b, same, via, design, rules: [], reason: null };
+    if (!a.shape.rect || !b.shape.rect) {
+      result.design = null;
+      result.reason = "少なくとも一方が矩形ではありません。外接枠で重なりや間隔を推定しません。";
+      return result;
+    }
+    if (!a.model || !b.model || !a.boxes || !b.boxes) {
+      result.reason = a.reason || b.reason || "加工後形状を確定できません。";
+      return result;
+    }
+    const key = same ? null : via ? a.shape.role + "/V1" : "M1/M2";
+    const model = key ? profile.pairs[key] : { overlayX: 0, overlayY: 0 };
+    const range = extremes(a.boxes, b.boxes, [model.overlayX, model.overlayY]);
+    Object.assign(result, { key, model, range });
+    if (via) {
+      result.rules.push(rule("最小Via包囲量", range.enclosure.low, model.enclosure));
+      result.rules.push(rule("最小重なり面積", range.area.low, model.minArea, "nm²"));
+    } else if (same) {
+      result.rules.push(rule("設計間隔", design.distance, a.model.gdrSpace, "nm", true, "GDR"));
+      result.rules.push(rule("最小間隔", range.distance.low, a.model.minSpace));
+      if (!a.via && !a.reason && !b.reason && a.axis === b.axis && range.distance.low > 0) {
+        const length = design.overlap[1 - a.axis];
+        if (length > 0) {
+          const k = EPS0 * a.model.epsilon * length;
+          const t = a.thickness;
+          result.capacitance = interval(
+            (k * t.low) / range.distance.high,
+            (k * t.typ) / range.distance.typ,
+            (k * t.high) / range.distance.low,
+          );
+          result.parallelLength = length;
+        }
+      }
+    } else {
+      const bridge = others.some(
+        (s) =>
+          s.role === "V1" && geometry(s.box, a.shape.box).area > 0 && geometry(s.box, b.shape.box).area > 0,
+      );
+      if (bridge) result.capReason = "両導体に重なるViaがあります。導体間容量は接続関係の確認が必要です。";
+      else if (range.area.high > 0) {
+        const k = EPS0 * model.epsilon;
+        result.capacitance = interval(
+          (k * range.area.low) / (model.gap + model.gapTol),
+          (k * range.area.typ) / model.gap,
+          (k * range.area.high) / (model.gap - model.gapTol),
+        );
+      } else result.capReason = "投影面の重なりがありません。フリンジ容量は対象外です。";
+    }
+    return result;
+  }
+
+  // Local necessary bounds for a common change to the target widths of parallel
+  // wires at fixed centers. Unrelated GDR/other wires are deliberately excluded.
+  function widthWindow(relation, singles) {
+    if (!relation?.via || !relation.range || !relation.a.resistance || relation.design.area <= 0) return null;
+    const { a, b, range, model } = relation;
+    const { axis, dims, shape } = a;
+    const parallel = singles.filter(
+      (s) =>
+        s !== a &&
+        s.shape.layer === shape.layer &&
+        s.resistance &&
+        s.axis === axis &&
+        geometry(shape.box, s.shape.box).overlap[1 - axis] > 0,
+    );
+    if (!parallel.length) return null;
+    const fixed = [];
+    const z = 1 - axis;
+    if (Math.min(range.edges[z], range.edges[z + 2]) < model.enclosure)
+      fixed.push("配線の長手端の包囲量不足");
+    const small = size(b.boxes.low);
+    if (small[0] * small[1] < model.minArea) fixed.push("Via 最小面積が要求未満");
+    const boundVia = 2 * (model.enclosure - Math.min(range.edges[axis], range.edges[axis + 2]));
+    const boundR = (a.model.rho * dims[1 - axis]) / (a.thickness.low * a.model.maxR) - a.width.low;
+    const boundWidth = a.model.minWidth - a.width.low;
+    const nearby = parallel
+      .map((s) => {
+        const distance = Math.abs(center(shape.box)[axis] - center(s.shape.box)[axis]);
+        return { id: s.shape.id, upper: distance - (s.width.high + a.width.high) / 2 - a.model.minSpace };
+      })
+      .sort((x, y) => x.upper - y.upper);
+    const neighbor = nearby[0];
+    const lower = Math.max(boundVia, boundR, boundWidth);
+    const upper = neighbor.upper;
+    // Model validity changes for very large width shifts. Never declare a
+    // numeric window outside the current conductor orientation.
+    const wires = [a, ...parallel];
+    const minValid = Math.max(...wires.map((s) => -s.width.low));
+    const maxValid = Math.min(...wires.map((s) => s.dims[z] - s.width.high));
+    const conflict = lower > upper + 1e-9 || fixed.length > 0;
+    return {
+      boundVia,
+      boundR,
+      boundWidth,
+      lower,
+      upper,
+      neighbor,
+      fixed,
+      conflict,
+      insideModel: lower > minValid && upper < maxValid,
+    };
+  }
+
+  function scan(shapes, profile) {
+    const singles = shapes.map((s) => single(s, profile));
+    const issues = [];
+    let total = 0,
+      unknown = 0;
+    const count = (obj, indices) => {
+      for (const check of obj.rules) {
+        total++;
+        if (check.state !== "PASS") issues.push({ ...check, indices });
+      }
+      if (obj.reason) {
+        unknown++;
+        issues.push({ label: obj.reason, stage: "未評価", state: "UNKNOWN", indices });
+      }
+    };
+    singles.forEach((s, i) => count(s, [i]));
+    // Bound automatic pair work. Individual selections are always available.
+    const mapped = singles.filter((s) => s.model);
+    const limited = mapped.length > 300;
+    if (!limited) {
+      for (let i = 0; i < mapped.length; i++) {
+        const a = mapped[i];
+        if (a.via) {
+          for (const role of ["M1", "M2"]) {
+            if (!profile.layers[role].layer) continue;
+            const candidates = mapped.filter(
+              (s) => s.shape.role === role && geometry(s.shape.box, a.shape.box).area > 0,
+            );
+            if (candidates.length !== 1) {
+              issues.push({
+                label: role + (candidates.length ? " の接続先が複数" : " の接続先なし"),
+                stage: "接続確認",
+                state: "UNKNOWN",
+                indices: [a.shape.index],
+              });
+              unknown++;
+            } else {
+              const b = candidates[0];
+              count(pair(b, a, profile), [b.shape.index, a.shape.index]);
+            }
+          }
+        }
+        for (let j = i + 1; j < mapped.length; j++) {
+          const b = mapped[j];
+          if (a.shape.layer === b.shape.layer && a.boxes && b.boxes)
+            count(pair(a, b, profile), [a.shape.index, b.shape.index]);
+        }
+      }
+    }
+    issues.sort((a, b) => Number(a.state === "UNKNOWN") - Number(b.state === "UNKNOWN"));
+    return { singles, issues, total, unknown, limited };
+  }
+
+  return {
+    ROLES,
+    EDGE,
+    EPS0,
+    bbox,
+    center,
+    size,
+    sectionAt,
+    geometry,
+    extremes,
+    validateProfile,
+    prepare,
+    single,
+    pair,
+    widthWindow,
+    scan,
+    roleOf,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Analysis;
+</script>
+<script>
+// Small offline GDSII import. KLayout is the reference reader and the fallback for other records.
+"use strict";
+const GdsReader = (() => {
+  const MAX_BYTES = 8 * 1024 * 1024,
+    MAX_POINTS = 80000,
+    MAX_SHAPES = 4000;
+  const fail = (reason) => {
+    throw new Error(reason);
+  };
+  const needKLayout = (reason) => fail(reason + "。build_viewer.py で KLayout から読み込んでください。");
+  const close = (a, b) => Math.abs(a - b) < 1e-7;
+  const round = (n) => +n.toFixed(8);
+  function isRect(p) {
+    return (
+      p.length === 4 &&
+      p.every(([x, y], i) => {
+        const [u, v] = p[(i + 1) % 4];
+        return (x === u) !== (y === v);
+      }) &&
+      p[0][0] !== p[2][0] &&
+      p[0][1] !== p[2][1]
+    );
+  }
+
+  function pathPolygon(e) {
+    if (e.xy.length !== 2 || ![0, 2, 4].includes(e.pathType) || !(e.width > 0))
+      needKLayout("2点の直線以外の PATH です");
+    const [[x, y], [u, v]] = e.xy;
+    if ((x === u) === (y === v)) needKLayout("水平・垂直の PATH のみ対応しています");
+    const r = e.width / 2;
+    const start = e.pathType === 4 ? e.begin : e.pathType === 2 ? r : 0;
+    const end = e.pathType === 4 ? e.end : e.pathType === 2 ? r : 0;
+    const dx = Math.sign(u - x),
+      dy = Math.sign(v - y);
+    const a = x - start * dx,
+      b = y - start * dy,
+      c = u + end * dx,
+      d = v + end * dy;
+    if ((c - a) * dx + (d - b) * dy <= 0) fail("長さが不正な PATH です");
+    return [
+      [a - dy * r, b + dx * r],
+      [a + dy * r, b - dx * r],
+      [c + dy * r, d - dx * r],
+      [c - dy * r, d + dx * r],
+    ];
+  }
+
+  function read(bytes, name = "layout.gds") {
+    const data = new DataView(bytes);
+    if (data.byteLength > MAX_BYTES) fail("8 MiB 以下のGDSを選択してください");
+    if (data.byteLength < 6 || data.getUint16(0) !== 6 || data.getUint8(2) !== 0)
+      fail("GDSII ヘッダーを確認できません");
+    const strings = new TextDecoder("ascii");
+    const cells = new Map(),
+      used = new Set();
+    let cell = null,
+      e = null,
+      dbu = 0,
+      end = false,
+      encodedPoints = 0;
+    let off = 0;
+    while (off < data.byteLength) {
+      if (off + 4 > data.byteLength) fail("レコードが途中で切れています");
+      const n = data.getUint16(off),
+        tag = data.getUint8(off + 2),
+        p = off + 4;
+      if (n < 4 || n % 2 || off + n > data.byteLength) fail("GDS レコード長が不正です");
+      function requireBytes(length) {
+        if (n - 4 !== length) fail("GDS レコードのデータ長が不正です");
+      }
+      function text() {
+        return strings.decode(new Uint8Array(bytes, p, n - 4)).replace(/\0+$/, "");
+      }
+      function real8(q) {
+        const exp = data.getUint8(q);
+        let m = 0;
+        for (let i = 1; i <= 7; i++) m = 256 * m + data.getUint8(q + i);
+        return (exp & 128 ? -1 : 1) * m * 2 ** (-56 + 4 * ((exp & 127) - 64));
+      }
+      if (tag === 3) {
+        requireBytes(16);
+        dbu = round(real8(p + 8) * 1e9);
+        if (!(dbu > 0 && dbu <= 1e6)) fail("DBU が不正です");
+      } else if (tag === 4) {
+        if (e || cell) fail("未完了のセルがあります");
+        end = true;
+        break;
+      } else if (tag === 5) {
+        if (cell || e) fail("不正なセル境界です");
+        cell = { name: null, items: [] };
+      } else if (tag === 6) {
+        if (!cell || cell.name || !text() || cells.has(text())) fail("セル名が不正または重複しています");
+        cell.name = text();
+        cells.set(cell.name, cell);
+      } else if (tag === 7) {
+        if (!cell?.name || e) fail("未完了の図形があります");
+        cell = null;
+      } else if ([8, 9, 10, 11, 12, 45].includes(tag)) {
+        if (!cell?.name || e) fail("要素の開始位置が不正です");
+        e = { tag, xy: [], rotation: 0, mirror: false, mag: 1, pathType: 0, begin: 0, end: 0 };
+      } else if (tag === 17) {
+        if (!e) fail("不正な ENDEL です");
+        if (e.tag === 10 || e.tag === 11) {
+          if (!e.ref || e.xy.length !== (e.tag === 10 ? 1 : 3)) fail("セル参照の座標が不正です");
+          if (e.tag === 11 && !(e.cols > 0 && e.rows > 0)) fail("アレイの行列数が不正です");
+          if (!close(e.rotation / 90, Math.round(e.rotation / 90)) || e.mag !== 1)
+            needKLayout("直交回転以外のセルまたは倍率付きセルです");
+          used.add(e.ref);
+        } else if (e.tag !== 12) {
+          if (e.layer == null || e.type == null) fail("レイヤー番号またはデータタイプがありません");
+          if (e.tag === 9) e.xy = pathPolygon(e);
+          else {
+            const a = e.xy[0],
+              b = e.xy.at(-1);
+            if (e.xy.length < 4 || a[0] !== b[0] || a[1] !== b[1]) fail("閉じていない境界です");
+            e.xy.pop();
+          }
+        }
+        cell.items.push(e);
+        e = null;
+      } else if (e) {
+        switch (tag) {
+          case 13:
+            requireBytes(2);
+            e.layer = data.getUint16(p);
+            break;
+          case 14:
+          case 46:
+            requireBytes(2);
+            e.type = data.getUint16(p);
+            break;
+          case 15:
+            requireBytes(4);
+            e.width = data.getInt32(p);
+            break;
+          case 16:
+            if ((n - 4) % 8 || e.xy.length) fail("XY レコードが不正です");
+            encodedPoints += (n - 4) / 8;
+            if (encodedPoints > MAX_POINTS + MAX_SHAPES) fail("頂点数が上限を超えています");
+            for (let k = p; k < off + n; k += 8) e.xy.push([data.getInt32(k), data.getInt32(k + 4)]);
+            break;
+          case 18:
+            e.ref = text();
+            break;
+          case 19:
+            requireBytes(4);
+            e.cols = data.getInt16(p);
+            e.rows = data.getInt16(p + 2);
+            break;
+          case 26:
+            requireBytes(2);
+            if (data.getUint16(p) & 6 && e.tag !== 12) needKLayout("絶対角度または絶対倍率指定です");
+            e.mirror = !!(data.getUint16(p) & 0x8000);
+            break;
+          case 27:
+            requireBytes(8);
+            e.mag = real8(p);
+            break;
+          case 28:
+            requireBytes(8);
+            e.rotation = real8(p);
+            break;
+          case 33:
+            requireBytes(2);
+            e.pathType = data.getInt16(p);
+            break;
+          case 48:
+            requireBytes(4);
+            e.begin = data.getInt32(p);
+            break;
+          case 49:
+            requireBytes(4);
+            e.end = data.getInt32(p);
+            break;
+        }
+      } else if (![0, 1, 2, 31, 32, 34, 35, 36, 54, 55, 56, 57, 58, 59, 60].includes(tag)) {
+        needKLayout("未対応の GDS レコードです (0x" + tag.toString(16) + ")");
+      }
+      off += n;
+    }
+    if (!end || !dbu) fail("GDS の単位または終端が見つかりません");
+    for (const ref of used) if (!cells.has(ref)) fail("未定義の参照セルがあります");
+    const tops = [...cells.keys()].filter((key) => !used.has(key));
+    if (tops.length !== 1) needKLayout("トップセルを1つに特定できません");
+    const shapes = [];
+    let vertices = 0,
+      instances = 0,
+      labels = 0;
+    const visited = new Set();
+    function visit(key, transform, path) {
+      if (path.includes(key)) fail("循環参照のあるセルです");
+      if (++instances > 16000 || path.length > 60) fail("階層展開の上限を超えています");
+      visited.add(key);
+      const here = [...path, key];
+      for (const item of cells.get(key).items) {
+        if (item.ref) {
+          const [origin, across, up] = item.xy;
+          const cols = item.cols || 1,
+            rows = item.rows || 1;
+          if (cols * rows > 16000 - instances) fail("アレイ展開の上限を超えています");
+          const rot = ((Math.round(item.rotation / 90) % 4) + 4) % 4;
+          const c = [1, 0, -1, 0][rot],
+            s = [0, 1, 0, -1][rot];
+          for (let j = 0; j < rows; j++)
+            for (let i = 0; i < cols; i++) {
+              const [ox, oy] = origin.map(
+                (x, k) => x + (i ? ((across[k] - x) * i) / cols : 0) + (j ? ((up[k] - x) * j) / rows : 0),
+              );
+              if (!close(ox, Math.round(ox)) || !close(oy, Math.round(oy)))
+                needKLayout("データベース単位より細かいアレイです");
+              visit(
+                item.ref,
+                ([x, y]) => {
+                  if (item.mirror) y = -y;
+                  return transform([ox + c * x - s * y, oy + s * x + c * y]);
+                },
+                here,
+              );
+            }
+          continue;
+        }
+        if (shapes.length + labels >= MAX_SHAPES) fail("表示上限は 4,000 要素です");
+        if (item.tag === 12) {
+          labels++;
+          continue;
+        }
+        vertices += item.xy.length;
+        if (vertices > MAX_POINTS) fail("頂点数の上限は 80,000 点です");
+        const points = item.xy.map((xy) => transform(xy).map((x) => round(x * dbu)));
+        if (points.some((pt) => pt.some((x) => Math.abs(x) > 1e12))) fail("座標の範囲を超えています");
+        const twiceArea = points.reduce((v, [x, y], i) => {
+          const b = points[(i + 1) % points.length];
+          return v + (x - points[0][0]) * (b[1] - points[0][1]) - (y - points[0][1]) * (b[0] - points[0][0]);
+        }, 0);
+        if (!twiceArea) fail("面積のない図形があります");
+        shapes.push({
+          layer: item.layer + "/" + item.type,
+          rect: isRect(points),
+          points,
+          cell: key,
+          path: here,
+        });
+      }
+    }
+    visit(tops[0], (x) => x, []);
+    if (visited.size !== cells.size) fail("到達できないセルがあります");
+    if (!shapes.length) fail("表示可能な図形がありません");
+    return { name, top: tops[0], dbu, shapes, labels, reader: "GDSII", profile: null };
+  }
+  return { read, MAX_BYTES };
+})();
+if (typeof module !== "undefined") module.exports = GdsReader;
+</script>
+<script>
+// SVG layout coordinates stay in nm. Text, picking tolerances and controls use CSS pixels.
+"use strict";
+const Drawing = (() => {
+  const colors = { M1: "#41c9ed", V1: "#ffc355", M2: "#b192ff" };
+  const others = ["#5f9dff", "#e696b8", "#77d9ba", "#ff987a", "#9b9eff", "#dfcb84", "#4ed5dd"];
+  const scaleSteps = [1, 2, 5, 10];
+  function step(approx) {
+    const n = 10 ** Math.floor(Math.log10(approx));
+    return scaleSteps.find((x) => x * n >= approx - 1e-8) * n || 10 * n;
+  }
+  function boxPoints([l, b, r, t]) {
+    return [
+      [l, b],
+      [r, b],
+      [r, t],
+      [l, t],
+    ];
+  }
+  function rectAttr([l, b, r, t]) {
+    return `x="${l}" y="${b}" width="${Math.max(0, r - l)}" height="${Math.max(0, t - b)}"`;
+  }
+  function inside(p, polygon) {
+    const [x, y] = p;
+    let hit = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const [a, b] = polygon[i],
+        [c, d] = polygon[j];
+      if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) hit = !hit;
+    }
+    return hit;
+  }
+
+  function create(svg, notify) {
+    let W = 1,
+      H = 1,
+      scale = 1,
+      base = 1,
+      mid = [0, 0],
+      all = null;
+    let drawn = [],
+      last = null;
+    const toXY = ([x, y]) => [W / 2 + (x - mid[0]) * scale, H / 2 - (y - mid[1]) * scale];
+    const fromXY = ([x, y]) => [(x - W / 2) / scale + mid[0], (H / 2 - y) / scale + mid[1]];
+    const toBox = ([l, b, r, t]) => [...toXY([l, t]), ...toXY([r, b])];
+    function extents(shapes) {
+      return Analysis.bbox(
+        shapes.flatMap((s) => [
+          [s.box[0], s.box[1]],
+          [s.box[2], s.box[3]],
+        ]),
+      );
+    }
+    function fit(shapes, focus = false) {
+      if (!shapes.length) return;
+      [W, H] = [svg.clientWidth || 600, svg.clientHeight || 420];
+      const full = extents(shapes);
+      const [w, h] = Analysis.size(full);
+      const factor = focus ? 0.68 : 1;
+      scale = Math.min(Math.max(90, W - (W < 525 ? 82 : 142)) / w, Math.max(80, H - 116) / h) * factor;
+      mid = Analysis.center(full);
+      if (!focus) {
+        base = scale;
+        all = full;
+      } else scale = Math.min(scale, base * 1000);
+    }
+    function zoom(amt, x = W / 2, y = H / 2) {
+      const [px, py] = fromXY([x, y]);
+      const next = Math.min(base * 1000, Math.max(base * 0.35, scale * amt));
+      mid = [px - (x - W / 2) / next, py + (y - H / 2) / next];
+      scale = next;
+      redraw();
+    }
+    function pan(dx, dy) {
+      mid = [mid[0] - dx / scale, mid[1] + dy / scale];
+      redraw();
+    }
+    function grid() {
+      const spacing = step(50 / scale),
+        d = spacing * scale;
+      const [x, y] = toXY([0, 0]);
+      const lines = `<pattern id="grid" width="${d}" height="${d}" patternUnits="userSpaceOnUse" x="${x % d}" y="${y % d}">
+      <path d="M0 ${d}V0H${d}" fill="none" stroke="#273956" stroke-width="1"/>
+      <path d="M${d / 2} 0V${d} M0 ${d / 2}H${d}" fill="none" stroke="#263a56" stroke-width=".55" opacity=".65"/>
+      <circle r="1.4" fill="#476385"/></pattern>`;
+      return [lines, '<rect width="100%" height="100%" fill="url(#grid)"/>'];
+    }
+    function ruler() {
+      const n = step((W < 560 ? 30 : 48) / scale),
+        w = n * scale;
+      const x = W - (W < 560 ? 47 : 70);
+      return `<g transform="translate(${x},${H - 19})" fill="#d4e1f3">
+        <rect x="${-w / 2 - 5}" y="-22" width="${w + 10}" height="29" rx="3" fill="#101c2fa8"/>
+        <path d="M${-w / 2} -3v5H${w / 2}v-5" stroke="currentColor" stroke-width="1.4" fill="none"/>
+        <text x="0" y="-6" text-anchor="middle">${+n.toPrecision(6)} nm</text></g>`;
+    }
+    function tag(x, y, label, color, anchor = "middle") {
+      const width = label.length * 7.1 + 15;
+      const left = Math.max(2, Math.min(W - width - 2, x - (anchor === "middle" ? width / 2 : 0)));
+      const top = Math.max(3, Math.min(H - 23, y - 10));
+      return `<g transform="translate(${left},${top})">
+        <rect width="${width}" height="21" rx="4" fill="#0c182a" stroke="${color}" stroke-opacity=".73"/>
+        <text text-anchor="middle" x="${width / 2}" y="14.4" fill="${color}" style="font-weight:bold">${label}</text>
+        </g>`;
+    }
+    function dimension(a, b, axis, label, where, color = "#f2fbff") {
+      const low = Math.min(a, b),
+        high = Math.max(a, b),
+        length = high - low;
+      if (where < 2 || where > (axis ? W : H) - 2 || high < 0 || low > (axis ? H : W)) return "";
+      const dir = length > 17 ? 1 : -1;
+      const trans = axis ? `translate(${where} ${low})` : `translate(${low} ${where}) rotate(-90)`;
+      return (
+        `<g transform="${trans}" stroke="${color}" fill="${color}" stroke-width="1.25">
+        <path d="M-7 0H7 M-7 ${length}H7 M0 ${-(dir === 1 ? 0 : 11)} V${length + (dir === 1 ? 0 : 11)}" fill="none"/>
+        <path d="M-2.4 ${dir * 5} 0 0 2.4 ${dir * 5}Z M-2.4 ${length - dir * 5} 0 ${length} 2.4 ${length - dir * 5}Z" /></g>` +
+        (axis
+          ? tag(where + 10, (a + b) / 2, label, color, "start")
+          : tag((a + b) / 2, where - 17, label, color))
+      );
+    }
+    function dimensionLabel(value) {
+      return +value.toFixed(3) + " nm";
+    }
+    function annotation(selected, pair, states, criterion, point) {
+      if (!selected.length) return "";
+      const a = pair?.a || selected[0];
+      const A = states.get(a.shape.index),
+        c = toBox(A);
+      if (!a.shape.rect) {
+        const sections = Analysis.sectionAt(a.shape.points, point);
+        if (!sections || pair) return "";
+        const [x, y] = toXY(point);
+        const x1 = toXY([sections[0].start, 0])[0],
+          x2 = toXY([sections[0].end, 0])[0];
+        const y1 = toXY([0, sections[1].start])[1],
+          y2 = toXY([0, sections[1].end])[1];
+        return `<path d="M${x1} ${y}H${x2} M${x} ${y1}V${y2}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 2"/>
+        <circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="#1d3d6a"/>`;
+      }
+      if (pair?.range && !pair.same && (!pair.via || criterion === "area")) {
+        const B = states.get(pair.b.shape.index),
+          d = toBox(B);
+        const box = [Math.max(c[0], d[0]), Math.max(c[1], d[1]), Math.min(c[2], d[2]), Math.min(c[3], d[3])];
+        if (box[0] >= box[2] || box[1] >= box[3]) return "";
+        const area = Analysis.geometry(A, B).area;
+        return (
+          `<rect ${rectAttr(box)} fill="#fff49055" stroke="#fff3a1" stroke-width="2"/>` +
+          tag((box[0] + box[2]) / 2, box[1] - 18, +area.toFixed(2) + " nm²", "#fff1ae")
+        );
+      }
+      if (pair?.range && pair.via) {
+        const B = states.get(pair.b.shape.index),
+          d = toBox(B);
+        const { edges } = Analysis.geometry(A, B),
+          idx = edges.indexOf(Math.min(...edges));
+        const numbers = [0, 3, 2, 1],
+          edge = numbers[idx];
+        const where =
+          idx % 2
+            ? Math.max(8, Math.min(W - 100, (d[0] + d[2]) / 2))
+            : Math.max(55, Math.min(H - 42, (d[1] + d[3]) / 2));
+        return dimension(
+          c[edge],
+          d[edge],
+          idx % 2,
+          dimensionLabel(edges[idx]),
+          where,
+          edges[idx] < pair.model.enclosure ? "#ff9e89" : "#f8fcff",
+        );
+      }
+      if (pair?.range && pair.same) {
+        const B = states.get(pair.b.shape.index),
+          d = toBox(B);
+        const signed = [0, 1].map((i) => Math.min(d[i + 2], c[i + 2]) - Math.max(d[i], c[i]));
+        if (signed.some((v) => v > 0) && signed.some((v) => v < 0)) {
+          const i = signed[0] < 0 ? 0 : 1,
+            j = 1 - i;
+          const x = Math.min(d[i + 2], c[i + 2]),
+            y = Math.max(d[i], c[i]);
+          const loc = (Math.min(c[j + 2], d[j + 2]) + Math.max(c[j], d[j])) / 2;
+          return dimension(x, y, i, dimensionLabel((y - x) / scale), loc);
+        }
+      }
+      const axis = a.axis;
+      const j = 1 - axis;
+      const max = axis ? W : H,
+        low = Math.max(c[j], 3),
+        high = Math.min(c[j + 2], max - 3);
+      if (high < low) return "";
+      // Prefer a gap between crossings, so a dimension tag does not obscure a via.
+      const blocked = drawn
+        .filter((o) => o.shape.index !== a.shape.index)
+        .map((o) => toBox(o.box))
+        .filter((rect) => rect[axis] <= c[axis + 2] && rect[axis + 2] >= c[axis]);
+      let where = (low + high) / 2;
+      if (!a.via && high - low > 100) {
+        let best = -Infinity;
+        for (let i = 1; i < 40; i++) {
+          const p = low + ((high - low) * i) / 40;
+          const l = axis ? p - 9 : p - 35,
+            r = axis ? p + 78 : p + 5;
+          const margin = Math.min(
+            l - low - (axis ? 44 : 0),
+            high - r,
+            ...blocked.map((o) => Math.max(o[j] - r, l - o[j + 2])),
+          );
+          const score = margin - Math.abs((p - low) / (high - low) - 0.4) * 7;
+          if (score > best) {
+            best = score;
+            where = p;
+          }
+        }
+      }
+      return dimension(c[axis], c[axis + 2], axis, dimensionLabel(Analysis.size(A)[axis]), where);
+    }
+    function redraw() {
+      if (last) render(last);
+    }
+    function render(state) {
+      last = state;
+      const { shapes, scan, view, selected, pair, hidden, colors: palette, marks, criterion, point } = state;
+      W = svg.clientWidth;
+      H = svg.clientHeight;
+      if (!W || !H || !all) return;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const ids = selected.map((o) => o.shape.index);
+      const [pat, ground] = grid();
+      let defs = pat,
+        background = ground,
+        parts = "",
+        highlight = "",
+        notes = "";
+      const states = new Map();
+      const corner =
+        pair?.range && view === "worst"
+          ? pair.via && criterion !== "area"
+            ? pair.range.worstEnclosure
+            : pair.same
+              ? pair.range.nearest
+              : pair.range.worstArea
+          : null;
+      for (const [i, [, color]] of Object.entries([...palette.entries()])) {
+        defs += `<pattern id="h${i}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${i % 2 ? 45 : -45})"><path d="M0 0V7" stroke="${color}" opacity=".48" stroke-width="1.25"/></pattern>`;
+      }
+      const sorted = shapes
+        .filter((s) => !hidden.has(s.layer))
+        .sort((a, b) => {
+          const z = (s) => (s.role === "V1" ? 3 : s.role === "M2" ? 2 : s.role === "M1" ? 1 : 0);
+          return z(a) - z(b);
+        });
+      drawn = [];
+      const mapIdx = new Map([...palette.keys()].map((k, i) => [k, i]));
+      for (const s of sorted) {
+        const q = scan.singles[s.index],
+          sel = ids.includes(s.index),
+          col = palette.get(s.layer);
+        let box = s.box;
+        if (view === "typ" && q.boxes) box = q.boxes.typ;
+        if (view === "worst" && q.boxes) {
+          box = q.boxes.typ;
+          if (sel) box = corner ? corner[pair.a === q ? 0 : 1] : q.boxes.low;
+        }
+        states.set(s.index, box);
+        const screen = toBox(box),
+          [x, y, u, v] = screen;
+        if (x > W || y > H || u < 0 || v < 0) continue;
+        const vertices = s.rect ? boxPoints(box) : s.points;
+        drawn.push({ shape: s, box, vertices });
+        const attr = s.rect
+          ? `rect ${rectAttr(screen)}`
+          : `polygon points="${vertices
+              .map((p) =>
+                toXY(p)
+                  .map((v) => v.toFixed(3))
+                  .join(","),
+              )
+              .join(" ")}" fill-rule="evenodd"`;
+        const opacity = s.role === "V1" ? 0.96 : sel ? 0.53 : s.role ? 0.22 : 0.13;
+        parts += `<g data-shape="${s.index}" id="g-${s.index}">
+          <${attr} fill="${col}" fill-opacity="${opacity}" stroke="${col}" stroke-width="${sel ? 2 : 1.25}" stroke-opacity="${s.role || sel ? 1 : 0.7}"/>
+          ${s.role && s.role !== "V1" ? `<${attr} fill="url(#h${mapIdx.get(s.layer)})" />` : ""}
+        </g>`;
+        if (sel) {
+          highlight += `<${attr} fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".95"/>`;
+          if (view !== "design" && s.rect) {
+            highlight += `<rect ${rectAttr(toBox(s.box))} stroke="#ffffffb0" stroke-dasharray="3 4" fill="none"/>`;
+          }
+          if (s.rect)
+            for (const [cx, cy] of boxPoints(screen)) {
+              highlight += `<rect x="${cx - 2.4}" y="${cy - 2.4}" width="4.8" height="4.8" fill="white" stroke="#19395c" stroke-width=".7"/>`;
+            }
+        }
+        if (s.role === "V1" && u - x >= 10) {
+          const gap = Math.min(5, (u - x) * 0.17, (v - y) * 0.17);
+          parts += `<rect ${rectAttr([x + gap, y + gap, u - gap, v - gap])} fill="none" stroke="#7d4e11" stroke-width="1.25" stroke-opacity=".8"/>`;
+        }
+        if (s.role && s.role !== "V1" && shapes.length <= 55 && W > 455 && v - y > 12 && u - x > 19) {
+          if (u - x > 100 && (v + y) / 2 > 40 && (v + y) / 2 < H - 42 && v - y < u - x) {
+            const left =
+              x > 51 &&
+              !drawn.some(
+                (o) =>
+                  o.shape !== s &&
+                  o.shape.layer === s.layer &&
+                  o.box[2] <= box[0] &&
+                  (box[0] - o.box[2]) * scale < 55 &&
+                  o.box[3] > box[1] &&
+                  o.box[1] < box[3],
+              );
+            if (left || u < W - 52)
+              notes += `<text x="${left ? x - 9 : u + 9}" y="${(v + y) / 2 + 4}" text-anchor="${left ? "end" : "start"}" fill="${sel ? "white" : col}" style="font-weight:600">${s.id}</text>`;
+          }
+          if (
+            v - y > 120 &&
+            y > 18 &&
+            y < H - 60 &&
+            (u + x) / 2 > 20 &&
+            (u + x) / 2 < W - 52 &&
+            v - y > u - x
+          )
+            notes += `<text x="${(x + u) / 2}" y="${y - 8}" text-anchor="middle" fill="${sel ? "white" : col}">${s.id}</text>`;
+        }
+      }
+      let warnings = "";
+      for (const [key, n] of marks) {
+        const item = shapes[key];
+        if (!states.has(key) || (!item.role && shapes.length > 55)) continue;
+        const [x, y, u, v] = toBox(states.get(key));
+        const via = item.role === "V1",
+          px = via ? u + 3 : u - 12,
+          py = via ? y - 3 : (y + v) / 2;
+        if (px < 8 || px > W - 8 || py < 12 || py > H - 12 || u - x < 8) continue;
+        warnings += `<g data-warning="${n}" transform="translate(${px},${py})" style="cursor:pointer">
+        <circle r="8.8" fill="#f5604d" stroke="#182239" stroke-width="1.4"/>
+        <text y="4" text-anchor="middle" style="fill:white;font-weight:bold;font-size:13px">!</text></g>`;
+      }
+      svg.innerHTML = `<defs>${defs}</defs>${background}${parts}<g pointer-events="none">${highlight}${notes}${annotation(selected, pair, states, criterion, point)}${ruler()}</g>${warnings}`;
+    }
+    function point(evt) {
+      const b = svg.getBoundingClientRect();
+      return [evt.clientX - b.left, evt.clientY - b.top];
+    }
+    function hits(p) {
+      const [x, y] = fromXY(p);
+      const contains = ({ box: [l, b, r, t], shape, vertices }) =>
+        x >= l && x <= r && y >= b && y <= t && (shape.rect || inside([x, y], vertices));
+      const result = drawn.filter(contains);
+      const area = (o) => (o.box[2] - o.box[0]) * (o.box[3] - o.box[1]);
+      return result
+        .sort((a, b) => Number(b.shape.role === "V1") - Number(a.shape.role === "V1") || area(a) - area(b))
+        .map((o) => o.shape.index);
+    }
+    let grab = null;
+    svg.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        zoom(e.deltaY > 0 ? 0.81 : 1.235, ...point(e));
+        notify("leave");
+      },
+      { passive: false },
+    );
+    svg.addEventListener("pointerdown", (e) => {
+      if (grab || e.button !== 0) return;
+      const p = point(e);
+      grab = {
+        start: p,
+        prior: p,
+        moved: false,
+        pointer: e.pointerId,
+        warn: e.target.closest("[data-warning]")?.dataset.warning,
+      };
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener("pointermove", (e) => {
+      const p = point(e);
+      if (grab && grab.pointer === e.pointerId) {
+        if (grab.moved || Math.hypot(p[0] - grab.start[0], p[1] - grab.start[1]) > 4) {
+          svg.classList.add("dragging");
+          grab.moved = true;
+          pan(p[0] - grab.prior[0], p[1] - grab.prior[1]);
+          grab.prior = p;
+          notify("leave");
+        }
+      } else {
+        const items = hits(p);
+        svg.style.cursor = items.length ? "pointer" : "crosshair";
+        notify("move", { items, p, xy: fromXY(p) });
+      }
+    });
+    svg.addEventListener("pointerleave", () => notify("leave"));
+    svg.addEventListener("pointercancel", () => {
+      grab = null;
+      svg.classList.remove("dragging");
+    });
+    svg.addEventListener("pointerup", (e) => {
+      if (!grab || grab.pointer !== e.pointerId) return;
+      const { moved, warn } = grab;
+      grab = null;
+      svg.classList.remove("dragging");
+      if (moved) return;
+      if (warn != null) notify("issue", +warn);
+      else notify("pick", { items: hits(point(e)), shift: e.shiftKey, xy: fromXY(point(e)) });
+    });
+    function fitSelection(items, point = null) {
+      if (!items.length) return;
+      const via = items.find((s) => s.role === "V1");
+      if (via && items.length > 1) {
+        const [x, y] = Analysis.center(via.box);
+        const radius = Math.max(...Analysis.size(via.box)) * 1.65;
+        fit([{ box: [x - radius, y - radius, x + radius, y + radius] }], true);
+      } else {
+        const bounds = extents(items);
+        const [w, h] = Analysis.size(bounds);
+        if (Math.max(w, h) > 4 * Math.min(w, h)) {
+          const [x, y] = point || Analysis.center(bounds);
+          const r = 1.7 * Math.min(w, h);
+          fit([{ box: [x - r, y - r, x + r, y + r] }], true);
+        } else fit(items, true);
+      }
+      redraw();
+    }
+    function isVisible(s) {
+      const [x, y, u, v] = toBox(s.box);
+      return x < W - 12 && y < H - 12 && u > 12 && v > 12;
+    }
+    new ResizeObserver(() => {
+      if (last && (W !== svg.clientWidth || H !== svg.clientHeight)) {
+        fit(last.shapes);
+        redraw();
+      }
+    }).observe(svg);
+    return { fit, zoom, pan, render, fitSelection, isVisible };
+  }
+  return { create, colors, others, inside };
+})();
+</script>
+<script>
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { examples, license } = JSON.parse($("pce-data").textContent);
+  const demoPreset = examples.findLast((ex) => ex.name === "crossbar.gds" && ex.top === "PCE_ARRAY").profile;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const escape = (x) =>
+    String(x).replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const swatch = (color) => `<span class="swatch" style="--swatch:${color}"></span>`;
+  const badge = (state) =>
+    `<span class="tag ${state}">${state === "PASS" ? icon("pass") : state === "FAIL" ? icon("alert") : icon("info")}${state}</span>`;
+  const fmt = (value, digits = 2) => {
+    if (value == null || !Number.isFinite(value)) return "—";
+    const f = +value.toFixed(digits);
+    return (f === 0 && value !== 0 ? value.toExponential(2) : String(f)).replace(/^-/, "−");
+  };
+  const sign = (v) => (v > 0 ? "+" + fmt(v, 4) : fmt(v, 4));
+  const unit = (v, u = "nm", digits = 2) => `${fmt(v, digits)} <small>${u}</small>`;
+  const cleanName = (ex) => ex.name.replace(/^sky130_fd_sc_hd__/, "SKY130 / ");
+  const dims = (b) =>
+    Analysis.size(b)
+      .map((v) => fmt(v, 4))
+      .join(" × ");
+  function selectPress(id, attr, value) {
+    for (const button of $(id).querySelectorAll("button"))
+      button.setAttribute("aria-pressed", button.dataset[attr] === value);
+  }
+  function toast(message) {
+    $("toast").textContent = message;
+    $("toast").hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => ($("toast").hidden = true), 4000);
+  }
+  const info = (message) => `<p class="banner">${icon("info")}<span>${escape(message)}</span></p>`;
+  let layout, profile, shapes, scan, palette;
+  let a = 0,
+    b = null,
+    mode = "single",
+    view = "design",
+    list = "issues",
+    hidden = new Set(),
+    hits = [],
+    activePoint = null;
+  let filter = "all",
+    draft = null,
+    criterion = "enclosure";
+  const inspector = document.querySelector(".inspector");
+  const edits = new Map();
+  const viewer = Drawing.create($("canvas"), onCanvas);
+  const selected = () => [scan.singles[a], mode === "pair" ? scan.singles[b] : null].filter(Boolean);
+  const getPair = () =>
+    mode === "pair" && b !== null ? Analysis.pair(scan.singles[a], scan.singles[b], profile, shapes) : null;
+  const roleName = (s) => (s.role === "V1" ? "Via" : s.role ? "配線" : s.rect ? "矩形" : "多角形");
+  const nameAndLayer = (s) => s.id + "  ·  " + s.layer;
+  const dirty = () => JSON.stringify(profile) !== JSON.stringify(layout.profile);
+
+  function compute() {
+    shapes = Analysis.prepare(layout.shapes, profile);
+    scan = Analysis.scan(shapes, profile);
+    palette = new Map();
+    for (const s of shapes)
+      if (!palette.has(s.layer))
+        palette.set(s.layer, Drawing.colors[s.role] || Drawing.others[palette.size % Drawing.others.length]);
+  }
+  function openExample(index) {
+    const next = examples[index];
+    if (next.profile) Analysis.validateProfile(next.profile);
+    layout = next;
+    profile = clone(edits.get(layout) ?? layout.profile);
+    criterion = "enclosure";
+    onCanvas.last = null;
+    view = "design";
+    mode = "single";
+    filter = "all";
+    hits = [];
+    activePoint = null;
+    hidden.clear();
+    compute();
+    a =
+      layout.top === "PCE_ARRAY"
+        ? (shapes.find((s) => s.id === "M1-02")?.index ?? 0)
+        : (shapes.find((s) => s.role === "M1")?.index ??
+          shapes.find((s) => s.layer === "68/20" && s.rect)?.index ??
+          0);
+    b = null;
+    list = profile && scan.issues.length ? "issues" : "objects";
+    $("dataset").innerHTML = examples
+      .map((ex, i) => `<option value="${i}">${escape(cleanName(ex))}</option>`)
+      .join("");
+    $("dataset").value = String(index);
+    $("dataset").title = layout.name;
+    $("origin").textContent = layout.top + "  ·  " + fmt(layout.dbu, 6) + " nm/DBU";
+    $("origin").title = layout.name + " / " + layout.reader;
+    $("cursor").textContent = "X —   Y — nm";
+    $("list").scrollTop = 0;
+    inspector.scrollTop = 0;
+    viewer.fit(shapes);
+    render();
+  }
+  function preferredPartner(i) {
+    const s = shapes[i];
+    const options = shapes.filter((q) => q.index !== i && q.layer !== s.layer && !hidden.has(q.layer));
+    function score(q) {
+      const geo = Analysis.geometry(s.box, q.box);
+      return (
+        (geo.area > 0 ? 1e6 : 0) +
+        (q.role === "V1" ? 10000 : 0) +
+        (s.role === "V1" && q.role === "M1" ? 5000 : 0) -
+        geo.distance
+      );
+    }
+    return options.sort((s, t) => score(t) - score(s))[0]?.index ?? null;
+  }
+
+  function pick(index, asB = false, retainHits = false) {
+    if (!Number.isInteger(index) || !shapes[index]) return;
+    if (asB && a !== null && index !== a) {
+      b = index;
+      mode = "pair";
+    } else if (asB && index === a && b !== null) {
+      [a, b] = [b, a];
+    } else if (asB && index === a) {
+      toast("比較する別の図形を選択してください");
+      return;
+    } else {
+      if (index === b) b = a;
+      a = index;
+    }
+    if (!retainHits) {
+      hits = [];
+      activePoint = null;
+    }
+    criterion = "enclosure";
+    inspector.scrollTop = 0;
+    hidden.delete(shapes[index].layer);
+    render();
+    if (!viewer.isVisible(shapes[index])) viewer.fitSelection(selected().map((o) => o.shape));
+  }
+
+  function navigate(indices, kind = "enclosure") {
+    criterion = kind;
+    inspector.scrollTop = 0;
+    [a, b = null] = indices;
+    mode = b === null ? "single" : "pair";
+    hits = [];
+    activePoint = null;
+    for (const i of indices) hidden.delete(shapes[i].layer);
+    render();
+    if (indices.some((i) => !viewer.isVisible(shapes[i]))) viewer.fitSelection(indices.map((i) => shapes[i]));
+    if (window.innerWidth < 926) $("selected").scrollIntoView({ block: "center" });
+  }
+
+  function onCanvas(type, event) {
+    const hover = $("hover");
+    if (type === "issue") {
+      hover.hidden = true;
+      const item = scan.issues[event];
+      if (item) {
+        view = item.stage === "GDR" ? "design" : "worst";
+        navigate(item.indices, item.unit === "nm²" ? "area" : "enclosure");
+      }
+      return;
+    }
+    if (type === "leave") {
+      hover.hidden = true;
+      return;
+    }
+    const { items, xy, p, shift } = event;
+    if (type === "pick") {
+      hover.hidden = true;
+      if (!items.length) {
+        hits = [];
+        activePoint = null;
+        render();
+        return;
+      }
+      hits = items;
+      activePoint = xy;
+      const asB = shift || (mode === "pair" && a !== null);
+      const choices = items.filter((i) => !asB || i !== a);
+      let index = choices[0];
+      if (choices.length > 1) {
+        const current = asB ? b : a;
+        const repeated = onCanvas.last && onCanvas.last[0] === xy[0] && onCanvas.last[1] === xy[1];
+        if (repeated && choices.includes(current))
+          index = choices[(choices.indexOf(current) + 1) % choices.length];
+      }
+      onCanvas.last = xy;
+      if (index === undefined) {
+        if (mode === "pair" && items.length === 1 && items[0] === a) {
+          mode = "single";
+          b = null;
+        }
+        render();
+        return;
+      }
+      pick(index, asB, true);
+      return;
+    }
+    $("cursor").textContent = `X ${fmt(xy[0], 1)}  Y ${fmt(xy[1], 1)} nm`;
+    hover.hidden = !items.length;
+    if (items.length) {
+      hover.innerHTML =
+        items
+          .slice(0, 5)
+          .map((i) => {
+            const s = shapes[i];
+            return `${swatch(palette.get(s.layer))} ${escape(s.id)}  ${dims(s.box)} nm`;
+          })
+          .join("<br>") + (items.length > 5 ? "<br>…" : "");
+      hover.style.left =
+        Math.max(3, Math.min(p[0] + 15, $("stage").clientWidth - hover.offsetWidth - 5)) + "px";
+      hover.style.top = (p[1] > hover.offsetHeight + 18 ? p[1] - hover.offsetHeight - 12 : p[1] + 14) + "px";
+    }
+  }
+
+  function renderCanvas() {
+    const pair = getPair(),
+      sels = selected(),
+      marks = new Map();
+    for (const [i, r] of scan.issues.entries()) {
+      if (r.state !== "FAIL") continue;
+      const key = r.indices.find((idx) => shapes[idx].role === "V1") ?? r.indices[0];
+      if (!marks.has(key)) marks.set(key, i);
+    }
+    selectPress("view-mode", "view", view);
+    $("layers").innerHTML = [...palette]
+      .map(([layer, color]) => {
+        const on = !hidden.has(layer);
+        const label = Analysis.roleOf(profile, layer) || layer;
+        return `<button data-layer="${layer}" aria-pressed="${on}" title="${layer} の表示切り替え">${swatch(color)}${label}${icon(on ? "eye" : "eye-off")}</button>`;
+      })
+      .join("");
+    const explain =
+      view === "design"
+        ? mode === "single"
+          ? "図形をクリックして選択  ·  Shift＋クリックで比較"
+          : "比較相手をクリック  ·  A は選択欄で変更"
+        : view === "typ"
+          ? "加工目標の形状  ·  白破線は設計形状"
+          : (pair
+              ? pair.via && criterion !== "area"
+                ? "包囲量が最小の条件"
+                : pair.same
+                  ? "間隔が最小の条件"
+                  : "重なり面積が最小の条件"
+              : "選択図形の最小寸法") + "  ·  他は目標";
+    $("context").textContent =
+      view !== "design" && (sels.some((s) => !s.boxes) || (pair && !pair.range))
+        ? "モデル対象外の図形は設計形状を表示"
+        : explain;
+    viewer.render({
+      shapes,
+      scan,
+      view,
+      selected: sels,
+      pair,
+      hidden,
+      colors: palette,
+      marks,
+      criterion,
+      point: activePoint,
+    });
+  }
+
+  function renderSelection() {
+    selectPress("selection-mode", "mode", mode);
+    function field(i, slot) {
+      const s = shapes[i];
+      const options = shapes
+        .map(
+          (q) =>
+            `<option value="${q.index}" ${q.index === i ? "selected" : ""}>${escape(nameAndLayer(q))}</option>`,
+        )
+        .join("");
+      return `<label>
+     <span class="picked">${mode === "pair" ? `<strong class="mini">${slot}</strong>` : ""}${swatch(s ? palette.get(s.layer) : "#ced6de")}
+      <select id="pick-${slot}" aria-label="選択図形 ${slot}">${!s ? "<option disabled selected>選択</option>" : ""}${options}</select>${icon("down")}</span></label>`;
+    }
+    const pair = mode === "pair";
+    let detail = "";
+    if (hits.length > 1) {
+      detail = `<div class="location">クリック位置${hits
+        .slice(0, 12)
+        .map(
+          (i) =>
+            `<button class="${i === a || i === b ? "on" : ""}" data-hit="${i}">${escape(shapes[i].id)}</button>`,
+        )
+        .join("")}</div>`;
+    } else if (a !== null) {
+      const path = shapes[a].path.map(escape).join("  /  ");
+      detail = `<div class="hint">${pair ? (b === null ? "2つ目の図形をクリックしてください" : shapes[a].layer === shapes[b].layer ? "同層の間隔を比較中" : "A と B の加工後の関係を比較中") : roleName(shapes[a]) + "　" + path + "　·　" + dims(shapes[a].box) + " nm"}</div>`;
+    }
+    $("selected").innerHTML =
+      `<div class="pick">${field(a, "A")}${pair ? icon("compare") + field(b, "B") : ""}</div>${detail}`;
+  }
+  function renderList() {
+    selectPress("list-tabs", "list", list);
+    const fails = scan.issues.filter((r) => r.state === "FAIL").length;
+    $("issue-count").textContent = scan.issues.length;
+    $("issue-count").className = fails ? "red" : "";
+    $("shape-count").textContent = shapes.length;
+    const layers = [...palette.keys()];
+    const filters =
+      list === "issues"
+        ? [
+            ["all", "すべて"],
+            ["GDR", "設計GDR"],
+            ["加工後", "加工後"],
+            ["UNKNOWN", "未評価"],
+          ]
+        : [["all", "全レイヤー"], ...layers.map((l) => [l, Analysis.roleOf(profile, l) || l])];
+    if (!filters.some((row) => row[0] === filter)) filter = "all";
+    $("filter").innerHTML = filters
+      .map(([k, v]) => `<option value="${k}" ${filter === k ? "selected" : ""}>${v}</option>`)
+      .join("");
+    const track = selected().map((s) => s.shape.index);
+    const rowStart = (indices, rule) =>
+      `<tr data-row="${indices.join(",")}" data-stage="${rule?.stage || ""}" data-metric="${rule?.unit === "nm²" ? "area" : "enclosure"}" class="${indices.length === track.length && indices.every((i) => track.includes(i)) ? "viewing" : ""}" tabindex="0">`;
+    let rows = "",
+      header = "";
+    let shown = 0;
+    if (list === "issues") {
+      header =
+        '<th>判定項目</th><th class="left">対象図形</th><th>実値</th><th class="compact">要求</th><th>余裕</th><th></th>';
+      for (const item of scan.issues) {
+        if (filter !== "all" && filter !== item.stage && filter !== item.state) continue;
+        if (++shown > 300) continue;
+        const { state, indices } = item;
+        const ids = indices.map((i) => escape(shapes[i].id)).join(" / ");
+        rows +=
+          rowStart(indices, item) +
+          `<td class="${state === "UNKNOWN" ? "explanation" : ""}"><span class="${state}">${icon(state === "FAIL" ? "alert" : "info")}</span>${escape(item.label)}</td>
+        <td class="left loc">${ids}</td><td>${item.value == null ? "—" : unit(item.value, item.unit, 4)}</td>
+        <td class="compact">${item.limit == null ? "—" : item.op + " " + fmt(item.limit)}</td>
+        <td class="${state}">${item.margin == null ? "未評価" : sign(item.margin)}</td><td>${icon("next")}</td></tr>`;
+      }
+    } else {
+      header =
+        '<th>図形ID</th><th class="left">レイヤー</th><th>設計 X × Y</th><th class="compact">抵抗</th><th></th>';
+      for (const s of shapes) {
+        if (filter !== "all" && s.layer !== filter) continue;
+        const r = scan.singles[s.index];
+        rows +=
+          rowStart([s.index]) +
+          `<td class="loc">${swatch(palette.get(s.layer))} ${escape(s.id)}</td>
+        <td class="left">${s.layer}</td><td>${dims(s.box)} nm</td><td class="compact">${r.resistance ? unit(r.resistance.typ, "Ω", 3) : "—"}</td><td>${icon("next")}</td></tr>`;
+      }
+    }
+    const prev = $("list").scrollTop;
+    $("list").innerHTML =
+      (scan.limited
+        ? info("300図形を超えたため自動判定は単層のみです。比較する2図形を直接選択できます。")
+        : "") +
+      (shown > 300 ? info("最初の300件を表示しています。全件は結果 JSON で確認できます。") : "") +
+      (rows
+        ? `<table><thead><tr>${header}</tr></thead><tbody>${rows}</tbody></table>`
+        : `<div class="empty">${filter === "all" ? "このモデルで判定した範囲に懸念点はありません" : "該当項目がありません"}</div>`);
+    $("list").scrollTop = prev;
+  }
+
+  function cutView(pair) {
+    const [metal, via] = pair.range.worstEnclosure;
+    const [cx, cy] = Analysis.center(metal);
+    const axis = pair.range.limiting % 2;
+    const m = Analysis.size(metal)[axis],
+      v = Analysis.size(via)[axis];
+    const delta = Analysis.center(via)[axis] - (axis ? cy : cx);
+    const left = Math.min(-m / 2, delta - v / 2),
+      right = Math.max(m / 2, delta + v / 2),
+      scale = 96 / (right - left);
+    const mid = 12 - left * scale;
+    const mx = mid - (m / 2) * scale,
+      vx = mid + (delta - v / 2) * scale,
+      w = v * scale;
+    const col = Drawing.colors[pair.a.shape.role] || "#7dc8dc";
+    const protrude = Math.max(0, Math.min(w, -pair.range.enclosure.low * scale));
+    return `<svg viewBox="0 0 120 68" class="cut" aria-label="包囲量が最小になる辺の断面模式図">
+    <path d="M${mx} 9V51M${mx + m * scale} 9V51" stroke="#596f8a" stroke-dasharray="2 2"/>
+    <rect x="${mx}" y="33" width="${m * scale}" height="14" fill="${col}" stroke="#325879" rx="1"/>
+    <rect x="${vx}" y="13" width="${w}" height="20" fill="#ffcb5f" stroke="#b57524" rx="1"/>
+    ${protrude > 0 ? `<rect x="${delta < 0 ? vx : vx + w - protrude}" y="13" width="${Math.max(1, protrude)}" height="20" fill="#df432f"/>` : ""}
+    <g text-anchor="middle" font-size="10" fill="#52647a"><text x="60" y="63">${Analysis.EDGE[pair.range.limiting]}辺・${axis ? "Y" : "X"} 方向</text></g>
+   </svg>`;
+  }
+  function summaryNumbers(rows) {
+    return `<div class="range-line">${rows.map(([label, value]) => `<div>${label}<b>${value}</b></div>`).join("")}</div>`;
+  }
+  function dimensionsTable(rows) {
+    return `<table class="detail-table"><thead><tr><th>寸法</th><th>設計</th><th>目標</th><th>最小</th><th>最大</th></tr></thead><tbody>
+    ${rows.map(([name, value, i, digits = 2]) => `<tr><td>${name}</td><td>${fmt(value, digits)}</td><td class="key">${fmt(i?.typ, digits)}</td><td>${fmt(i?.low, digits)}</td><td>${fmt(i?.high, digits)}</td></tr>`).join("")}</tbody></table>`;
+  }
+  function feasibility(pair) {
+    const w = Analysis.widthWindow(pair, scan.singles);
+    if (!w) return "";
+    const label = w.conflict
+      ? "幅変更だけでは解消不可"
+      : w.insideModel
+        ? "必要な幅変更量"
+        : "適用範囲の確認が必要";
+    const limit = w.conflict
+      ? w.fixed.length
+        ? escape(w.fixed.join("、"))
+        : `${sign(w.lower)} nm 以上と ${sign(w.upper)} nm 以下が競合`
+      : `${sign(w.lower)} 〜 ${sign(w.upper)} nm`;
+    return `<details class="window ${w.conflict ? "conflict" : ""}" id="feasibility">
+    <summary>${label}<span>${limit}</span></summary>
+    <p>中心と Via を固定し、選択配線と隣接する同層の平行配線の目標幅を同じ量だけ動かす場合です。</p>
+    <table class="detail-table"><tbody>
+      <tr><td>選択 Via 包囲量</td><td>${sign(w.boundVia)} nm 以上</td></tr>
+      <tr><td>最大配線抵抗</td><td>${sign(w.boundR)} nm 以上</td></tr>
+      <tr><td>加工後 最小幅</td><td>${sign(w.boundWidth)} nm 以上</td></tr>
+      <tr><td>${escape(w.neighbor.id)} との間隔</td><td>${sign(w.upper)} nm 以下</td></tr>
+    </tbody></table>
+    <p>対象の制約から求めた必要条件です。設計GDRや他の箇所の成立性は別に確認してください。</p>
+  </details>`;
+  }
+  function overview(s, pair) {
+    if (mode === "pair" && !pair) return info("図面から比較相手を選択してください。");
+    if (!pair) {
+      if (!s.width) {
+        const cut = !s.shape.rect && Analysis.sectionAt(s.shape.points, activePoint);
+        return (
+          info(s.reason) +
+          (cut
+            ? `<div class="sub"><h3>クリック点を通る設計寸法</h3>
+        ${summaryNumbers([
+          ["X 方向", unit(cut[0].length)],
+          ["Y 方向", unit(cut[1].length)],
+        ])}
+        <p class="hint">選択した位置で図形の境界までを測定。加工幅には換算していません。</p></div>`
+            : "") +
+          `<div class="sub"><h3>設計${s.shape.rect ? "寸法" : "外接寸法"}</h3>
+        ${summaryNumbers([
+          ["X 方向", unit(s.dims[0])],
+          ["Y 方向", unit(s.dims[1])],
+          ["加工後", badge("UNKNOWN")],
+        ])}</div>`
+        );
+      }
+      const d = s.dims[s.axis],
+        w = s.width,
+        m = s.model;
+      const summary = summaryNumbers([
+        ["設計値", unit(d)],
+        ["加工後 最小", unit(w.low)],
+        ["加工後 最大", unit(w.high)],
+      ]);
+      const rule = s.rules[1];
+      return `<div class="hero ${rule.state === "FAIL" ? "danger" : ""}">
+      <div class="itemTitle"><span>${s.via ? "Via 短辺" : "配線幅"}・加工目標</span><span class="mini">最小寸法 ${badge(rule.state)}</span></div>
+      <div class="number">${unit(w.typ)}</div>
+      <div class="equation">設計 ${fmt(d)} ${m.bias < 0 ? "−" : "+"} ${fmt(Math.abs(m.bias))}（Bias） ± ${fmt(m.cd)}（CD）nm</div>
+      ${summary}
+    </div>${s.reason ? info(s.reason) : ""}
+    <div class="sub">
+    <div class="row"><strong>${s.via ? "Via 寸法" : "配線寸法"} <small>nm</small></strong><small>${s.via ? "高さ" : "膜厚"} ${fmt(m.thickness)} ± ${fmt(m.thicknessTol)} nm</small></div>
+    ${dimensionsTable(
+      [0, 1].map((i) => [
+        (i ? "Y" : "X") + (s.via ? " 寸法" : i === s.axis ? " 幅" : " 長さ"),
+        s.dims[i],
+        s.boxes
+          ? Object.fromEntries(Object.entries(s.boxes).map(([k, v]) => [k, Analysis.size(v)[i]]))
+          : null,
+      ]),
+    )}
+    </div>`;
+    }
+    const { range: r, design: d } = pair;
+    if (!r)
+      return (
+        info(pair.reason) +
+        (d
+          ? `<div class="sub">${summaryNumbers([
+              ["設計距離", unit(d.distance)],
+              ["設計重なり", unit(d.area, "nm²")],
+              ["加工後", badge("UNKNOWN")],
+            ])}</div>`
+          : "")
+      );
+    const { model: m } = pair;
+    let title,
+      value,
+      u = "nm",
+      equation,
+      graph = "";
+    const showArea = pair.via && criterion === "area";
+    if (showArea) {
+      title = "最小重なり面積";
+      value = r.area.low;
+      u = "nm²";
+      equation = `要求 ≥ ${fmt(m.minArea)} nm²　余裕 ${sign(pair.rules[1].margin)} nm²`;
+    } else if (pair.via) {
+      title = "最小Via包囲量";
+      value = r.enclosure.low;
+      const margin = pair.rules[0].margin;
+      graph = cutView(pair);
+      equation = `要求 ≥ ${fmt(m.enclosure)} nm　余裕 ${sign(margin)} nm`;
+    } else if (pair.same) {
+      title = "最小間隔";
+      value = r.distance.low;
+      equation = `要求 ≥ ${fmt(pair.a.model.minSpace)} nm　余裕 ${sign(pair.rules[1].margin)} nm`;
+    } else {
+      title = "最小投影重なり面積";
+      value = r.area.low;
+      u = "nm²";
+      equation = `相対位置 X ±${fmt(m.overlayX)} / Y ±${fmt(m.overlayY)} nm`;
+    }
+    const primary = pair.via ? pair.rules[showArea ? 1 : 0] : pair.same ? pair.rules[1] : null;
+    const negative = primary?.state === "FAIL";
+    const body = [
+      ...(pair.via ? [["包囲量", Math.min(...d.edges), r.enclosure]] : []),
+      ["重なり X", d.overlap[0], r.overlap[0]],
+      ["重なり Y", d.overlap[1], r.overlap[1]],
+      ["面積 (nm²)", d.area, r.area],
+      ["投影間隔", d.distance, r.distance],
+    ];
+    return `<div class="hero ${negative ? "danger" : ""}">
+    <div class="itemTitle"><span>${title}</span>${primary ? badge(primary.state) : "幾何計算"}</div>
+    <div class="summary"><div class="number ${negative ? "fail-value" : ""}">${unit(value, u)}</div>${graph}</div>
+    <div class="equation">${equation}</div>
+    ${pair.via ? `<button data-action="criterion" class="text-btn">最小${showArea ? "包囲量" : "重なり面積"}を見る ${icon("next")}</button>` : ""}
+    </div>${feasibility(pair)}<div class="sub">
+    <div class="row"><strong>図形間の関係 <small>nm</small></strong><small>${pair.same ? "同一レイヤー" : pair.key}</small></div>
+    ${dimensionsTable(body)}
+    ${pair.via ? `<p class="hint">辺別最小値　${r.edges.map((x, i) => Analysis.EDGE[i] + " " + fmt(x)).join("　")} nm</p>` : ""}
+    <p class="hint">各項目の最悪条件は異なる場合があります。</p>
+    </div>`;
+  }
+
+  const labels = {
+    bias: ["加工Bias", "nm"],
+    cd: ["CD ±", "nm"],
+    thickness: ["膜厚・高さ", "nm"],
+    rho: ["抵抗率", "nΩ·m"],
+    contact: ["両端の接触抵抗", "Ω"],
+    gdrWidth: ["GDR 最小幅", "nm"],
+    minWidth: ["加工後 最小幅", "nm"],
+    gdrSpace: ["GDR 最小間隔", "nm"],
+    minSpace: ["加工後 最小間隔", "nm"],
+    maxR: ["抵抗上限", "Ω"],
+    epsilon: ["比誘電率", ""],
+    overlayX: ["Overlay X ±", "nm"],
+    overlayY: ["Overlay Y ±", "nm"],
+    gapTol: ["絶縁膜厚 ±", "nm"],
+    thicknessTol: ["膜厚・高さ ±", "nm"],
+    enclosure: ["包囲量下限", "nm"],
+    minArea: ["重なり下限", "nm²"],
+    gap: ["絶縁膜厚", "nm"],
+  };
+  function input(path, record, field) {
+    const [title, u] = labels[field];
+    const min = ["rho", "thickness", "epsilon", "gap", "maxR"].includes(field)
+      ? 1e-8
+      : field === "bias"
+        ? -1e8
+        : 0;
+    const key = path + "." + field;
+    return `<label>${title}
+    <span><input aria-label="${path.split(".")[1]} ${title}" data-param="${key}" type="number" step="any" min="${min}" max="100000000" required
+    value="${record[field]}" inputmode="decimal"><small>${u}</small></span></label>`;
+  }
+  function renderParameters(s, pair) {
+    const html = [];
+    function add(title, path, fields) {
+      const [kind, key] = path.split(".");
+      html.push(`<div class="sub"><div class="row"><h3>${title}</h3><button class="text-btn" data-action="settings">詳細設定 ${icon("next")}</button></div>
+      <div class="fields">${fields.map((k) => input(path, profile[kind][key], k)).join("")}</div></div>`);
+    }
+    if (pair && pair.key) {
+      add("相対位置のばらつき", "pairs." + pair.key, ["overlayX", "overlayY"]);
+      html.push(`<div class="sub"><h3>各層のアサンプション <small>nm</small></h3>
+      ${[pair.a, pair.b]
+        .map(
+          (
+            q,
+          ) => `<div class="fields"><label><b>${q.shape.role} ${q.via ? "短辺" : "幅"}</b><span data-range="${q.shape.index}">${fmt(q.width.low)} 〜 ${fmt(q.width.high)}</span></label>
+      ${["bias", "cd"].map((k) => input("layers." + q.shape.role, q.model, k)).join("")}</div>`,
+        )
+        .join("")}</div>`);
+    } else if (s.model && s.shape.rect) {
+      add(s.shape.role + " のアサンプション", "layers." + s.shape.role, ["bias", "cd", "thickness"]);
+    } else if (!s.model) {
+      html.push(
+        `<div class="sub"><button class="btn" data-action="settings">${icon("tune")}工程条件を割り当てる</button></div>`,
+      );
+    }
+    $("parameters").innerHTML = html.join("");
+  }
+  function electrical(s, pair) {
+    const list = pair ? [pair.a, pair.b] : [s];
+    let body = "";
+    for (const t of list) {
+      const r = t.resistance;
+      body += `<div class="row"><span>${escape(t.shape.id)} ${t.via ? "Via抵抗" : "配線抵抗"}</span>${!r ? badge("UNKNOWN") : ""}</div>
+     ${r ? `<div class="measure"><b>${unit(r.typ, "Ω", 3)}</b><small>最大 ${fmt(r.high, 3)} Ω　上限 ${fmt(t.model.maxR)} Ω</small>${badge(t.rules.at(-1).state)}</div>` : ""}`;
+    }
+    if (pair?.capacitance) {
+      const c = pair.capacitance;
+      body += `<div class="row"><span>${pair.same ? "側壁容量" : "対向容量（平行平板近似）"}</span>
+      <strong>${unit(c.typ, "fF", 5)}</strong></div><p class="hint">最小 ${fmt(c.low, 5)} 〜 最大 ${fmt(c.high, 5)} fF</p>`;
+    } else if (pair?.capReason) {
+      body += `<p class="hint">対向容量　UNKNOWN　${escape(pair.capReason)}</p>`;
+    } else if (pair?.same && !pair.a.via) {
+      body += '<p class="hint">側壁容量　UNKNOWN　間隔が正で対向する平行な配線に限定しています。</p>';
+    }
+    return `<div class="sub"><div class="row"><h3>${icon("resistor")}電気特性</h3><small>公称値・矩形近似</small></div><div class="electrical">${body}</div></div>`;
+  }
+  function evaluatePanel(s, pair) {
+    const rows = pair ? pair.rules : s.rules;
+    const rules = rows.length
+      ? `<div class="sub">
+    <div class="row"><h3>制約判定</h3><small>余裕 0 以上で合格</small></div>
+    <table class="detail-table"><thead><tr><th>項目</th><th>実値</th><th>要求</th><th>余裕</th><th>判定</th></tr></thead>
+    <tbody>${rows
+      .map(
+        (r) => `<tr><td>${r.stage === "GDR" ? '<span class="flag">GDR</span>' : ""}${r.label}</td>
+    <td>${unit(r.value, r.unit, 4)}</td><td>${r.op} ${fmt(r.limit, 4)}</td>
+    <td class="${r.state}">${sign(r.margin)}</td><td><span class="tag ${r.state}">${r.state}</span></td></tr>`,
+      )
+      .join("")}</tbody></table>
+    ${pair ? '<p class="hint">単層ごとの制約は「1レイヤー」で確認できます。</p>' : ""}</div>`
+      : "";
+    return electrical(s, pair) + rules;
+  }
+
+  function tracePanel(s, pair) {
+    const items = pair ? [pair.a, pair.b] : [s];
+    const text = [];
+    for (const item of items) {
+      const { shape: q, model: m, resistance: r, dims: d, axis } = item;
+      text.push(`<p><b>${escape(q.id)}</b>　${escape(q.path.join(" / "))}　${q.layer}<br>
+     左下 (${fmt(q.box[0], 6)}, ${fmt(q.box[1], 6)})　右上 (${fmt(q.box[2], 6)}, ${fmt(q.box[3], 6)}) nm</p>`);
+      if (!item.width) continue;
+      text.push(
+        `<code>加工寸法 = 設計寸法 + Bias ± CD<br>${item.via ? "X・Y の両方向に適用" : "短辺に適用。長さは設計値で固定"}<br>${fmt(d[axis])} + (${fmt(m.bias)}) ± ${fmt(m.cd)} nm</code>`,
+      );
+      if (!r) continue;
+      const wh = Analysis.size(item.boxes.typ);
+      const formula = item.via
+        ? `ρh / (xy) + Rc = ${m.rho} × ${m.thickness} / (${fmt(wh[0])} × ${fmt(wh[1])}) + ${m.contact}`
+        : `ρL / (wt) = ${m.rho} × ${fmt(d[1 - axis])} / (${fmt(wh[axis])} × ${m.thickness})`;
+      text.push(`<code>R = ${formula} = ${fmt(r.typ, 5)} Ω</code>`);
+    }
+    if (pair?.range) {
+      const { range: r, model: m } = pair;
+      if (pair.via) {
+        const j = r.limiting % 2;
+        const span = Analysis.size(pair.a.boxes.low)[j],
+          cut = Analysis.size(pair.b.boxes.high)[j];
+        const offset = Math.abs(Analysis.center(pair.a.shape.box)[j] - Analysis.center(pair.b.shape.box)[j]);
+        text.push(`<p>最小包囲量は、配線を最小、Via を最大にして両者の中心ずれに Overlay 上限を加算し、4辺の最小値をとります。</p>
+       <code>${Analysis.EDGE[r.limiting]}辺 = (${fmt(span)} − ${fmt(cut)}) / 2 − ${fmt(offset)} − ${j ? m.overlayY : m.overlayX} = ${fmt(r.enclosure.low)} nm</code>`);
+      }
+      text.push(`<p>重なりは各軸の区間の共通部分です。最小面積は両図形を最小にして最も離す条件、最小間隔は両図形を最大にして最も近づける条件です。</p>
+      <code>Amin = ${fmt(r.overlap[0].low)} × ${fmt(r.overlap[1].low)} = ${fmt(r.area.low)} nm²</code>`);
+      if (pair.capacitance) {
+        const formula = pair.same
+          ? `ε₀ εr t L / S = ε₀ × ${pair.a.model.epsilon} × ${pair.a.model.thickness} × ${fmt(pair.parallelLength)} / ${fmt(r.distance.typ)}`
+          : `ε₀ εr A / d = ε₀ × ${m.epsilon} × ${fmt(r.area.typ)} / ${m.gap}`;
+        text.push(
+          `<code>C = ${formula} = ${fmt(pair.capacitance.typ, 7)} fF<br>ε₀ = ${Analysis.EPS0} fF/nm</code>`,
+        );
+      }
+    }
+    return `<details id="trace-details"><summary>計算式・入力座標・適用条件</summary>
+    ${text.join("")}<p>${escape(profile?.source || "工程設定なし")}${dirty() ? "（編集あり）" : ""}</p>
+    <p>${escape(layout.reader)}　${escape(layout.name)}　1 DBU = ${fmt(layout.dbu, 8)} nm</p>
+    <p>矩形の局所近似。抵抗率は nΩ·m、寸法は nm。接続や周辺配線、フリンジ電界、温度依存性は未評価です。設計判定は元GDSに固定されます。</p>
+    </details>`;
+  }
+  function renderAnalysis(editing = false) {
+    const s = scan.singles[a],
+      pair = getPair();
+    $("dirty").hidden = !dirty();
+    $("model-note").textContent = profile
+      ? "仮想工程モデル・未校正" + (dirty() ? "　条件を編集中" : "")
+      : "設計形状のみ・工程条件未設定";
+    $("restore").disabled = !dirty();
+    $("export").disabled = !s;
+    if (!s) {
+      $("insights").innerHTML = info("図形をクリックして解析を開始してください。");
+      for (const id of ["parameters", "evaluation", "trace"]) $(id).innerHTML = "";
+      return;
+    }
+    const traceOpen = $("trace-details")?.open;
+    const windowOpen = $("feasibility")?.open;
+    $("insights").innerHTML = overview(s, pair);
+    if ($("feasibility")) $("feasibility").open = !!windowOpen;
+    if (!editing) renderParameters(s, pair);
+    else
+      for (const node of $("parameters").querySelectorAll("[data-range]")) {
+        const w = scan.singles[+node.dataset.range].width;
+        node.textContent = fmt(w.low) + " 〜 " + fmt(w.high);
+      }
+    $("evaluation").innerHTML = evaluatePanel(s, pair);
+    $("trace").innerHTML = tracePanel(s, pair);
+    $("trace-details").open = !!traceOpen;
+  }
+  function render(editing = false) {
+    if (dirty()) edits.set(layout, profile);
+    else edits.delete(layout);
+    renderCanvas();
+    renderList();
+    if (!editing) renderSelection();
+    renderAnalysis(editing);
+  }
+
+  function modal(title, body, buttons = "") {
+    $("dialog-content").innerHTML = `<div class="topline"><h2>${escape(title)}</h2>
+   <button class="icon-btn" data-action="close" aria-label="閉じる">${icon("close")}</button></div>
+   <div class="body">${body}</div>
+   <div class="end"><span id="modal-error" class="error" role="alert"></span><span class="spacer"></span>
+     ${buttons || '<button data-action="close" class="btn">閉じる</button>'}</div>`;
+    if (!$("dialog").open) $("dialog").showModal();
+    $("dialog").scrollTop = 0;
+  }
+  function setVisible(nextHidden) {
+    if (nextHidden.size >= palette.size) {
+      toast("1つ以上のレイヤーを表示してください");
+      return;
+    }
+    hidden = nextHidden;
+    if (hidden.has(shapes[a].layer)) {
+      a = b !== null && !hidden.has(shapes[b].layer) ? b : shapes.find((s) => !hidden.has(s.layer)).index;
+      b = null;
+      mode = "single";
+    }
+    if (b !== null && hidden.has(shapes[b].layer)) {
+      b = null;
+      mode = "single";
+    }
+    hits = [];
+    activePoint = null;
+    render();
+  }
+  function visibility() {
+    const counts = new Map([...palette.keys()].map((n) => [n, 0]));
+    for (const s of shapes) counts.set(s.layer, counts.get(s.layer) + 1);
+    modal(
+      "レイヤーの表示",
+      `<p>任意のレイヤーだけを表示してクリックできます。懸念点は全レイヤーで判定します。</p>
+   <h3>${palette.size} レイヤー　<button class="text-btn" data-action="show-all">すべて選択</button></h3>
+   <div class="layer-list">${[...palette]
+     .map(
+       ([layer, color]) => `<div class="row">
+     <label><input type="checkbox" value="${layer}" ${hidden.has(layer) ? "" : "checked"}>${swatch(color)}${Analysis.roleOf(profile, layer) || ""} ${layer} <small>(${counts.get(layer)})</small></label>
+     <button class="text-btn" data-only="${layer}">単独表示</button></div>`,
+     )
+     .join("")}</div>`,
+      '<button class="btn" data-action="cancel">キャンセル</button><button class="btn primary" data-action="visibility">適用する</button>',
+    );
+  }
+  function help() {
+    modal(
+      "操作ガイド",
+      `<h3>最初に試す操作</h3>
+   <ol><li>crossbar.gds の下から2本目の水色の配線 M1-02 をクリック。加工後の幅は 80 〜 100 nm です。</li>
+   <li>「2レイヤー」で重なっている V1-03 を比較します。Shift＋クリックで比較相手を直接選ぶこともできます。</li>
+   <li>「最悪条件」で断面図の辺と平面図の寸法を確認します。Overlay Y を 10 から 2.5 nm に変えると包囲量は 5 nm になります。初期条件で戻せます。</li>
+   <li>赤い印または懸念点の行を選択すると、対象の図形と判定条件が表示されます。判定は非表示のレイヤーも含めて計算します。</li></ol>
+   <h3>レイアウト操作</h3>
+   <p>ドラッグで移動、ホイールまたは ＋ / − でズーム。F で全体、Z で選択にズーム。重なった図形は選択欄の候補ボタンで切り替えられます。2レイヤーでは A を固定し、クリックで B を選びます。同層の図形を2つ選ぶと間隔を確認できます。</p>
+   <p>最悪条件では単層は最小寸法、配線と Via は包囲量最小、異層の配線は重なり最小、同層は間隔最小を表示します。白破線は元の設計です。断面図は最悪辺の位置関係を示す模式図です。</p>
+   <h3>手元のGDSを開く</h3>
+   <p>ボタンまたはドロップで 8 MiB・4,000 要素以内の小さな GDS を開けます。ファイルはこの端末内で処理します。加工条件のないデータでは「工程設定」でレイヤーを割り当てます。変更はメモリ内のみです。「結果を保存」で工程設定を含む JSON を保存できます。</p>
+   <p>抵抗と重なりの評価は矩形が対象です。自動の Via 関係は設計上1つだけ重なる配線を選びます。接続抽出や実製品の保証には使用できません。モデルは未校正です。</p>
+   <h3>データとライセンス</h3>
+   <p>初期の2ファイルは架空データです。ほかの3ファイルは SkyWater 提供の SKY130 High Density Digital Standard Cells に由来します。図形データは KLayout で表示用に変換しています。</p>
+   <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/google/skywater-pdk-libs-sky130_fd_sc_hd/tree/ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1">SKY130 公開データの出典</a></p>
+   <details><summary>Apache License 2.0</summary><pre>${escape(license)}</pre></details>`,
+    );
+  }
+  function showSettings(initial) {
+    draft = clone(initial || profile || demoPreset);
+    if (!profile && !initial) {
+      for (const r of Analysis.ROLES) draft.layers[r].layer = null;
+    }
+    const layers = [...palette.keys()];
+    const html = [];
+    for (const type of ["layers", "pairs"])
+      for (const [key, record] of Object.entries(draft[type])) {
+        const mapping =
+          type === "layers"
+            ? `<div class="fields"><label>GDS レイヤー<select data-mapping="${key}">
+      <option value="">未割り当て</option>${layers.map((layer) => `<option ${layer === record.layer ? "selected" : ""} value="${layer}">${layer}</option>`).join("")}
+     </select></label></div>`
+            : "";
+        const fields = Object.keys(record)
+          .filter((k) => Object.hasOwn(labels, k))
+          .map((k) => `<div class="fields">${input(type + "." + key, record, k)}</div>`)
+          .join("");
+        html.push(`<div class="block"><h3>${escape(key)}　${type === "pairs" ? "層間条件" : key === "V1" ? "Via" : "配線"}</h3>
+      <div class="settings">${mapping}${fields}</div></div>`);
+      }
+    modal(
+      "工程設定",
+      `<p>各層に共通の仮定です。Bias と CD は直線配線の幅全体、Via は X・Y 各寸法に適用します。Overlay は層間の相対ずれ上限です。</p>
+    <p class="hint">${escape(draft.source)}</p>
+    <button class="text-btn" data-action="load-profile">工程設定・解析結果 JSON を読み込む</button><input type="file" accept=".json" id="profile-import" hidden>
+    <div id="settings-fields">${html.join("")}</div>`,
+      '<button class="btn" data-action="cancel">キャンセル</button><button class="btn primary" data-action="apply">適用する</button>',
+    );
+    $("profile-import").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        if (f.size > 2e6) throw Error("2 MB 以下の JSON を選択してください");
+        const data = JSON.parse(await f.text());
+        const p = Analysis.validateProfile(data.profile || data);
+        showSettings(p);
+        $("modal-error").textContent = "レイヤーと値を確認して適用してください";
+      } catch (error) {
+        $("modal-error").textContent = error.message;
+      }
+    };
+  }
+  function assignParam(data, element) {
+    const [type, key, field] = element.dataset.param.split(".");
+    data[type][key][field] = element.valueAsNumber;
+  }
+  function applySettings() {
+    try {
+      for (const el of $("settings-fields").querySelectorAll("input")) {
+        if (!el.checkValidity()) {
+          el.reportValidity();
+          return;
+        }
+        assignParam(draft, el);
+      }
+      for (const el of $("settings-fields").querySelectorAll("select"))
+        draft.layers[el.dataset.mapping].layer = el.value || null;
+      Analysis.validateProfile(draft);
+      updateProfile(draft);
+      $("dialog").close();
+      toast("工程設定を適用しました");
+    } catch (error) {
+      $("modal-error").textContent = error.message;
+    }
+  }
+  function updateProfile(next) {
+    const rawA = shapes[a]?.points,
+      rawB = shapes[b]?.points;
+    profile = next;
+    compute();
+    a = Math.max(
+      0,
+      shapes.findIndex((s) => s.points === rawA),
+    );
+    b = shapes.find((s) => s.points === rawB)?.index ?? null;
+    if (b === null) mode = "single";
+    hits = [];
+    activePoint = null;
+    filter = "all";
+    hidden.clear();
+    render();
+  }
+  function exportResult() {
+    const pair = getPair(),
+      items = selected();
+    const payload = {
+      version: "PCE-L1/2.0",
+      calibration: "unvalidated",
+      units: { length: "nm", resistance: "Ω", capacitance: "fF", area: "nm²" },
+      gds: {
+        file: layout.name,
+        sha256: layout.digest || null,
+        reader: layout.reader,
+        dbu_nm: layout.dbu,
+        top: layout.top,
+      },
+      profile,
+      edited: dirty(),
+      mode,
+      view,
+      criterion: pair?.via ? criterion : null,
+      selection: items,
+      point_nm: activePoint,
+      local_sections_nm: items.map((s) => Analysis.sectionAt(s.shape.points, activePoint)),
+      relationship: pair,
+      width_window_nm: Analysis.widthWindow(pair, scan.singles),
+      issues: scan.issues.map((r) => ({ ...r, ids: r.indices.map((i) => shapes[i].id) })),
+      coverage: { rules: scan.total, unknown: scan.unknown, autoPairs: !scan.limited },
+      validity:
+        "Uniform rectangular wires, rectangular vias, independent CD and relative overlay bounds. No net extraction.",
+    };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "PCE_" + items.map((o) => o.shape.id.replace(/\//g, "_")).join("_") + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  async function importGds(file) {
+    if (!file) return;
+    try {
+      if (file.size > GdsReader.MAX_BYTES) throw Error("8 MiB 以下の小規模GDSを選択してください。");
+      const buf = await file.arrayBuffer();
+      const item = GdsReader.read(buf, file.name);
+      if (window.crypto?.subtle) {
+        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
+        item.digest = Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      const match = examples.find((ex) => item.digest && ex.digest === item.digest && ex.profile);
+      if (match) item.profile = clone(match.profile);
+      examples.push(item);
+      openExample(examples.length - 1);
+      toast(`${file.name}　${item.shapes.length} 図形を読み込みました`);
+    } catch (err) {
+      modal("GDSを開けません", `<p>${escape(err.message)}</p><p>現在のレイアウトはそのままです。</p>`);
+    }
+  }
+
+  $("dataset").onchange = (e) => openExample(+e.target.value);
+  $("open").onclick = () => $("import").click();
+  $("import").onchange = (e) => {
+    importGds(e.target.files[0]);
+    e.target.value = "";
+  };
+  $("restore").onclick = () => {
+    updateProfile(clone(layout.profile));
+    toast("初期条件に戻しました");
+  };
+  $("help").onclick = help;
+  $("visibility").onclick = visibility;
+  $("settings").onclick = () => showSettings();
+  $("export").onclick = exportResult;
+  $("zoom-in").onclick = () => viewer.zoom(1.35);
+  $("zoom-out").onclick = () => viewer.zoom(1 / 1.35);
+  $("focus").onclick = () =>
+    viewer.fitSelection(
+      selected().map((o) => o.shape),
+      activePoint,
+    );
+  $("fit").onclick = () => {
+    viewer.fit(shapes);
+    renderCanvas();
+  };
+  $("view-mode").onclick = (e) => {
+    const cmd = e.target.closest("[data-view]");
+    if (cmd) {
+      view = cmd.dataset.view;
+      renderCanvas();
+    }
+  };
+  $("selection-mode").onclick = (e) => {
+    const cmd = e.target.closest("[data-mode]");
+    if (!cmd) return;
+    mode = cmd.dataset.mode;
+    criterion = "enclosure";
+    if (mode === "single") b = null;
+    else if (a !== null && b === null) b = preferredPartner(a);
+    hits = [];
+    activePoint = null;
+    render();
+  };
+  $("selected").onchange = (e) => {
+    if (e.target.id === "pick-A" || e.target.id === "pick-B") pick(+e.target.value, e.target.id === "pick-B");
+  };
+  $("selected").onclick = (e) => {
+    const el = e.target.closest("[data-hit]");
+    if (!el) return;
+    const i = +el.dataset.hit;
+    if (mode === "pair" && i === a) return;
+    pick(i, mode === "pair", true);
+  };
+  $("layers").onclick = (e) => {
+    const layer = e.target.closest("[data-layer]")?.dataset.layer;
+    if (!layer) return;
+    const next = new Set(hidden);
+    if (hidden.has(layer)) next.delete(layer);
+    else next.add(layer);
+    setVisible(next);
+  };
+  $("list-tabs").onclick = (e) => {
+    const el = e.target.closest("[data-list]");
+    if (!el) return;
+    list = el.dataset.list;
+    filter = "all";
+    $("list").scrollTop = 0;
+    renderList();
+  };
+  $("filter").onchange = (e) => {
+    filter = e.target.value;
+    $("list").scrollTop = 0;
+    renderList();
+  };
+  function activateRow(e) {
+    const r = e.target.closest("[data-row]");
+    if (!r) return;
+    if (list === "issues") view = r.dataset.stage === "加工後" ? "worst" : "design";
+    navigate(r.dataset.row.split(",").map(Number), r.dataset.metric);
+  }
+  $("list").onclick = activateRow;
+  $("list").onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      activateRow(e);
+    }
+  };
+  $("parameters").oninput = (e) => {
+    const el = e.target;
+    if (!el.dataset.param) return;
+    el.setCustomValidity("");
+    if (!el.checkValidity()) return;
+    const next = clone(profile);
+    assignParam(next, el);
+    try {
+      profile = Analysis.validateProfile(next);
+    } catch (error) {
+      el.setCustomValidity(error.message);
+      return;
+    }
+    scan = Analysis.scan(shapes, profile);
+    render(true);
+  };
+  $("parameters").onfocusout = (e) => {
+    const el = e.target;
+    if (el.dataset.param && !el.checkValidity()) {
+      const [type, key, field] = el.dataset.param.split(".");
+      toast(el.validationMessage);
+      el.value = profile[type][key][field];
+      el.setCustomValidity("");
+    }
+  };
+  document.addEventListener("click", (e) => {
+    const cmd = e.target.closest("[data-action]")?.dataset.action;
+    const only = e.target.closest("[data-only]")?.dataset.only;
+    if (only) {
+      setVisible(new Set([...palette.keys()].filter((k) => k !== only)));
+      $("dialog").close();
+    }
+    if (cmd === "show-all")
+      for (const el of document.querySelectorAll(".layer-list input")) el.checked = true;
+    if (cmd === "visibility") {
+      const next = new Set(
+        [...document.querySelectorAll(".layer-list input:not(:checked)")].map((el) => el.value),
+      );
+      if (next.size >= palette.size) {
+        $("modal-error").textContent = "レイヤーを選択してください";
+        return;
+      }
+      setVisible(next);
+      $("dialog").close();
+    }
+    if (cmd === "close" || cmd === "cancel") $("dialog").close();
+    if (cmd === "apply") applySettings();
+    if (cmd === "settings") showSettings();
+    if (cmd === "criterion") {
+      criterion = criterion === "area" ? "enclosure" : "area";
+      view = "worst";
+      render();
+    }
+    if (cmd === "load-profile") $("profile-import").click();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (
+      $("dialog").open ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)
+    )
+      return;
+    const k = e.key.toLowerCase();
+    if (k === "f") $("fit").click();
+    else if (k === "z") $("focus").click();
+    else if (k === "+" || k === "=") $("zoom-in").click();
+    else if (k === "-") $("zoom-out").click();
+    else if (k === "escape") {
+      mode = "single";
+      b = null;
+      hits = [];
+      render();
+    } else if (e.target === $("canvas") && k.startsWith("arrow")) {
+      e.preventDefault();
+      viewer.pan(
+        k === "arrowleft" ? 35 : k === "arrowright" ? -35 : 0,
+        k === "arrowup" ? 35 : k === "arrowdown" ? -35 : 0,
+      );
+    }
+  });
+  document.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    if (!$("dialog").open) $("drop").hidden = false;
+  });
+  document.addEventListener("dragleave", (e) => {
+    if (!e.relatedTarget) $("drop").hidden = true;
+  });
+  document.addEventListener("drop", (e) => {
+    e.preventDefault();
+    $("drop").hidden = true;
+    if (!$("dialog").open) importGds(e.dataTransfer.files[0]);
+  });
+  try {
+    openExample(0);
+  } catch (error) {
+    openExample(1);
+    modal("工程設定を確認してください", "<p>" + escape(error.message) + "</p>");
+  }
+})();
+</script>
+</body>
+</html>

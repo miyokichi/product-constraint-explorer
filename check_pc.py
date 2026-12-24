@@ -1,4 +1,5 @@
 """Run with Python or with KLayout -b -r check_pc.py in the project root."""
+
 import contextlib
 import hashlib
 import io
@@ -27,8 +28,9 @@ def check_layouts(log):
         raise ValueError("Expected three SKY130 examples")
     for line in hashes:
         digest, name = line.split()
-        if name not in {"sky130_fd_sc_hd__" + cell + "_1.gds"
-                        for cell in ("inv", "nand2", "dfrtp")}:
+        if name not in {
+            "sky130_fd_sc_hd__" + cell + "_1.gds" for cell in ("inv", "nand2", "dfrtp")
+        }:
             raise ValueError("Unexpected input in SHA256SUMS")
         path = folder / name
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
@@ -38,16 +40,22 @@ def check_layouts(log):
         top = layout.top_cell()
         if top.name != path.stem or layout.cells() != 1 or layout.dbu != 0.001:
             raise ValueError("Unexpected layout metadata for " + name)
-        layers = {str(layout.get_info(i)): top.shapes(i).size()
-                  for i in layout.layer_indexes()}
+        layers = {str(layout.get_info(i)): top.shapes(i).size() for i in layout.layer_indexes()}
         if len(layers) != 22:
             raise ValueError("Unexpected layer count for " + name)
         box = top.dbbox()
-        records.append(dict(file=name, sha256=digest, top=top.name, dbu_um=layout.dbu,
-                            bbox_um=[box.left, box.bottom, box.right, box.top],
-                            shapes_by_layer=layers))
+        records.append(
+            dict(
+                file=name,
+                sha256=digest,
+                top=top.name,
+                dbu_um=layout.dbu,
+                bbox_um=[box.left, box.bottom, box.right, box.top],
+                shapes_by_layer=layers,
+            )
+        )
         print("READ OK", name, len(layers), "layers", sum(layers.values()), "shapes", file=log)
-    if len({r['top'] for r in records}) != 3:
+    if len({r["top"] for r in records}) != 3:
         raise ValueError("Duplicate SKY130 cell")
     (out / "sky130.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
 
@@ -56,6 +64,7 @@ def check_project(log):
     import pya
     import run
     import test_engine
+    from build_viewer import build, read_layout
 
     print("KLayout", getattr(pya, "__version__", "embedded"), "Python", sys.version, file=log)
     tests = unittest.defaultTestLoader.loadTestsFromModule(test_engine)
@@ -70,7 +79,10 @@ def check_project(log):
     if data["conflicts"] != [["space", "enclosure"]] or data["feasible_nm"] is not None:
         raise ValueError("Expected a spacing/enclosure conflict")
     (out / "result.json").write_text(buf.getvalue(), encoding="utf-8")
-    print("PASS: PCE tests, 3 SKY130 cells and demo report", file=log)
+    source = os.environ.get("PCE_SOURCE")
+    custom = read_layout(Path(source)) if source else None
+    build(out / ("PCE-local.html" if custom else "PCE.html"), custom)
+    print("PASS: PCE tests, 3 SKY130 cells, click inspector and demo report", file=log)
 
 
 with (out / "check.log").open("w", encoding="utf-8") as log:

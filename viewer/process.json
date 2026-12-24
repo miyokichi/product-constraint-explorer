@@ -1,0 +1,25 @@
+{
+  "version": "L1-2.0",
+  "source": "PCE 仮想配線モデル v2 · 仕様例 §5.3 と追加の仮定。実測校正なし",
+  "layers": {
+    "M1": {
+      "layer": "1/0", "bias": -10, "cd": 10, "thickness": 100, "thicknessTol": 0, "rho": 50,
+      "gdrWidth": 90, "minWidth": 75, "gdrSpace": 70, "minSpace": 70,
+      "maxR": 10, "epsilon": 3.9
+    },
+    "V1": {
+      "layer": "2/0", "bias": 0, "cd": 0, "thickness": 90, "thicknessTol": 0, "rho": 85,
+      "contact": 0.4, "gdrWidth": 60, "minWidth": 55, "gdrSpace": 50, "minSpace": 50, "maxR": 3
+    },
+    "M2": {
+      "layer": "3/0", "bias": -6, "cd": 6, "thickness": 120, "thicknessTol": 0, "rho": 45,
+      "gdrWidth": 95, "minWidth": 90, "gdrSpace": 75, "minSpace": 70,
+      "maxR": 6, "epsilon": 3.9
+    }
+  },
+  "pairs": {
+    "M1/V1": {"overlayX": 10, "overlayY": 10, "enclosure": 5, "minArea": 4000},
+    "M2/V1": {"overlayX": 8, "overlayY": 8, "enclosure": 5, "minArea": 4000},
+    "M1/M2": {"overlayX": 15, "overlayY": 15, "epsilon": 3.9, "gap": 90, "gapTol": 0}
+  }
+}

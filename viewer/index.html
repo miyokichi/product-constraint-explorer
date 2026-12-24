@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>PCE | Product Constraint Explorer</title>
+<style>
+{{style.css}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5v5h5M8 12h8m-8 4h6"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V4h7l2 3h8v3M3 20l3-9h16l-3 9z"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+ <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6M8 8h8v8H8z"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v6M1 12h6m5 5v6m5-11h6"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+ <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 6h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.2"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 1.5M12 17v.1"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.5 4q1.5-2.5 3 0l9 15q.5 1.5-1.5 1.5H3Q1 20.5 2 19zM12 9v4m0 3v.1"/></symbol>
+ <symbol id="i-pass" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m4 3 16 9-7 1-3 7z"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M3 12q3-4 5-5m4-2q5 0 10 7l-3 4m-4 2q-7 2-13-6"/></symbol>
+ <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 4h12v12H3zM9 8h12v12H9z"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+ <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 7v4m5-4v6m5-6v4"/></symbol>
+ <symbol id="i-resistor" viewBox="0 0 24 24"><path d="M1 12h4L7 6l3 12 4-12 3 12 2-6h4"/></symbol>
+</defs>
+</svg>
+<header class="mast">
+  <div class="brand"><svg class="logo" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#112945"/><path d="m6 23 13 7 13-7M6 18l13 7 13-7" fill="none" stroke="#52D4E5" stroke-width="2.3" stroke-linejoin="round"/><path d="m5 13 14-7 14 7-14 7z" fill="#f0faff"/></svg><strong>PCE</strong><span>Product Constraint<br>Explorer</span></div>
+  <label class="file"><svg class="icon"><use href="#i-file"/></svg><select aria-label="表示するGDS" id="dataset"></select><svg class="icon"><use href="#i-down"/></svg></label>
+  <div class="actions">
+    <button class="btn" id="open"><svg class="icon"><use href="#i-open"/></svg>GDSを開く</button>
+    <input type="file" id="import" accept=".gds,.gds2,.gdsii,.str" hidden>
+    <button class="btn" id="settings"><svg class="icon"><use href="#i-tune"/></svg>工程設定<span id="dirty" hidden></span></button>
+    <button class="btn primary" id="export"><svg class="icon"><use href="#i-save"/></svg>結果を保存</button>
+    <button id="help" class="icon-btn" title="操作ガイド" aria-label="操作ガイド"><svg class="icon"><use href="#i-help"/></svg></button>
+  </div>
+</header>
+<main>
+ <div class="workspace">
+  <section class="panel layout" aria-label="レイアウト">
+   <div class="topline">
+    <h1><svg class="icon"><use href="#i-layers"/></svg>レイアウト</h1>
+    <div class="seg" id="view-mode" aria-label="表示する形状">
+     <button data-view="design" aria-pressed="true">設計</button>
+     <button data-view="typ">加工目標</button>
+     <button data-view="worst">最悪条件</button>
+    </div>
+   </div>
+   <div class="stage" id="stage">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="GDS平面図。図形を選択して解析します" tabindex="0"></svg>
+    <div class="origin" id="origin"></div>
+    <div class="nav">
+     <button id="visibility" title="レイヤーの一覧と表示" aria-label="レイヤーの一覧と表示"><svg class="icon"><use href="#i-layers"/></svg></button>
+     <button id="zoom-in" title="拡大（+）" aria-label="拡大"><svg class="icon"><use href="#i-plus"/></svg></button>
+     <button id="zoom-out" title="縮小（−）" aria-label="縮小"><svg class="icon"><use href="#i-minus"/></svg></button>
+     <button id="fit" title="全体を表示（F）" aria-label="全体を表示"><svg class="icon"><use href="#i-fit"/></svg></button>
+     <button id="focus" title="選択にズーム（Z）" aria-label="選択にズーム"><svg class="icon"><use href="#i-target"/></svg></button>
+    </div>
+    <div class="labels" id="layers"></div>
+    <div id="hover" hidden></div>
+    <div id="drop" hidden>小規模GDSをドロップ</div>
+   </div>
+   <div class="statusbar"><span id="cursor"></span><span id="context"></span></div>
+  </section>
+  <section class="panel diagnostics">
+   <div class="tabs" id="list-tabs">
+    <button data-list="issues" aria-pressed="true"><svg class="icon"><use href="#i-alert"/></svg>懸念点 <span id="issue-count"></span></button>
+    <button data-list="objects"><svg class="icon"><use href="#i-list"/></svg>図形一覧 <span id="shape-count"></span></button>
+    <span class="spacer"></span>
+    <select id="filter" aria-label="一覧の絞り込み"></select>
+   </div>
+   <div class="scroll" id="list"></div>
+  </section>
+ </div>
+ <section class="panel inspector" aria-label="選択箇所の解析">
+  <div class="topline">
+   <h2><svg class="icon"><use href="#i-target"/></svg>選択箇所の解析</h2>
+   <button id="restore" class="text-btn"><svg class="icon"><use href="#i-back"/></svg>初期条件</button>
+  </div>
+  <div id="selection-mode" class="seg wide">
+   <button data-mode="single" aria-pressed="true"><svg class="icon"><use href="#i-box"/></svg>1レイヤー</button>
+   <button data-mode="pair"><svg class="icon"><use href="#i-compare"/></svg>2レイヤー</button>
+  </div>
+  <div id="selected"></div>
+  <div id="insights"></div>
+  <div id="parameters"></div>
+  <div id="evaluation"></div>
+  <div id="trace"></div>
+ </section>
+</main>
+<footer><span>Product Constraint Explorer &nbsp; / &nbsp; L1 v2.0</span><span id="model-note"></span></footer>
+<dialog id="dialog"><div id="dialog-content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>この画面の操作には JavaScript を有効にしてください。</noscript>
+<script type="application/json" id="pce-data">{{DATA}}</script>
+<script>
+{{analysis.js}}
+</script>
+<script>
+{{reader.js}}
+</script>
+<script>
+{{drawing.js}}
+</script>
+<script>
+{{app.js}}
+</script>
+</body>
+</html>

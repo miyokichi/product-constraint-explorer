@@ -1,3 +1,7 @@
 *.cmd text eol=crlf
 *.py text eol=lf
 *.gds binary
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf

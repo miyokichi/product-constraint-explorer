@@ -5,3 +5,15 @@ __pycache__/
 outputs/
 klayout-*-win64.zip
 *.part
+local/
+*.gds2
+*.gdsii
+*.oas
+*.gds
+!data/array/crossbar.gds
+!demo.gds
+!data/sky130/sky130_fd_sc_hd__inv_1.gds
+!data/sky130/sky130_fd_sc_hd__nand2_1.gds
+!data/sky130/sky130_fd_sc_hd__dfrtp_1.gds
+PCE_*.json
+PCE-local.html
