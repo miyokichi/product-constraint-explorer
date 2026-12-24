@@ -27,9 +27,11 @@ const GdsReader = (() => {
       needKLayout("2点の直線以外の PATH です");
     const [[x, y], [u, v]] = e.xy;
     if ((x === u) === (y === v)) needKLayout("水平・垂直の PATH のみ対応しています");
-    const r = e.width / 2;
-    const start = e.pathType === 4 ? e.begin : e.pathType === 2 ? r : 0;
-    const end = e.pathType === 4 ? e.end : e.pathType === 2 ? r : 0;
+    // Match KLayout's integer polygon conversion, including odd-width paths.
+    const r = Math.ceil(e.width / 2);
+    const squareEnd = e.pathType === 2 ? Math.floor(e.width / 2) : 0;
+    const start = e.pathType === 4 ? e.begin : squareEnd;
+    const end = e.pathType === 4 ? e.end : squareEnd;
     const dx = Math.sign(u - x),
       dy = Math.sign(v - y);
     const a = x - start * dx,
@@ -79,8 +81,8 @@ const GdsReader = (() => {
       }
       if (tag === 3) {
         requireBytes(16);
-        dbu = round(real8(p + 8) * 1e9);
-        if (!(dbu > 0 && dbu <= 1e6)) fail("DBU が不正です");
+        dbu = real8(p + 8) * 1e9;
+        if (!(round(dbu) > 0 && dbu <= 1e6)) fail("DBU が不正です");
       } else if (tag === 4) {
         if (e || cell) fail("未完了のセルがあります");
         end = true;
@@ -245,7 +247,7 @@ const GdsReader = (() => {
     visit(tops[0], (x) => x, []);
     if (visited.size !== cells.size) fail("到達できないセルがあります");
     if (!shapes.length) fail("表示可能な図形がありません");
-    return { name, top: tops[0], dbu, shapes, labels, reader: "GDSII", profile: null };
+    return { name, top: tops[0], dbu: round(dbu), shapes, labels, reader: "GDSII", profile: null };
   }
   return { read, MAX_BYTES };
 })();

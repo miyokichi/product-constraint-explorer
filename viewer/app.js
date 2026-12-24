@@ -47,6 +47,7 @@
     activePoint = null;
   let filter = "all",
     draft = null,
+    resume = null,
     criterion = "enclosure";
   const inspector = document.querySelector(".inspector");
   const edits = new Map();
@@ -103,17 +104,31 @@
   }
   function preferredPartner(i) {
     const s = shapes[i];
-    const options = shapes.filter((q) => q.index !== i && q.layer !== s.layer && !hidden.has(q.layer));
-    function score(q) {
-      const geo = Analysis.geometry(s.box, q.box);
-      return (
-        (geo.area > 0 ? 1e6 : 0) +
-        (q.role === "V1" ? 10000 : 0) +
-        (s.role === "V1" && q.role === "M1" ? 5000 : 0) -
-        geo.distance
-      );
-    }
-    return options.sort((s, t) => score(t) - score(s))[0]?.index ?? null;
+    const local = new Set(hits.includes(i) ? hits : []);
+    const candidates = shapes
+      .filter((q) => q.layer !== s.layer && !hidden.has(q.layer))
+      .map((q) => {
+        const geo = Analysis.geometry(s.box, q.box);
+        const [x, y] = Analysis.center(q.box);
+        return {
+          index: q.index,
+          atPoint: local.has(q.index),
+          overlap: geo.area > 0,
+          gap: geo.distance,
+          priority: q.role === "V1" ? 2 : s.role === "V1" && q.role === "M1" ? 1 : 0,
+          distance: activePoint ? Math.hypot(x - activePoint[0], y - activePoint[1]) : 0,
+        };
+      });
+    candidates.sort(
+      (p, q) =>
+        q.atPoint - p.atPoint ||
+        q.overlap - p.overlap ||
+        p.gap - q.gap ||
+        q.priority - p.priority ||
+        p.distance - q.distance ||
+        p.index - q.index,
+    );
+    return candidates[0]?.index ?? null;
   }
 
   function pick(index, asB = false, retainHits = false) {
@@ -207,9 +222,9 @@
       hover.innerHTML =
         items
           .slice(0, 5)
-          .map((i) => {
+          .map((i, j) => {
             const s = shapes[i];
-            return `${swatch(palette.get(s.layer))} ${escape(s.id)}  ${dims(s.box)} nm`;
+            return `${swatch(palette.get(s.layer))} ${escape(s.id)}  ${dims(event.boxes[j])} nm`;
           })
           .join("<br>") + (items.length > 5 ? "<br>…" : "");
       hover.style.left =
@@ -760,7 +775,7 @@
       "操作ガイド",
       `<h3>最初に試す操作</h3>
    <ol><li>crossbar.gds の下から2本目の水色の配線 M1-02 をクリック。加工後の幅は 80 〜 100 nm です。</li>
-   <li>「2レイヤー」で重なっている V1-03 を比較します。Shift＋クリックで比較相手を直接選ぶこともできます。</li>
+   <li>「2レイヤー」で比較します。クリックした位置の別レイヤーを優先します。Shift＋クリックで V1-03 を指定することもできます。</li>
    <li>「最悪条件」で断面図の辺と平面図の寸法を確認します。Overlay Y を 10 から 2.5 nm に変えると包囲量は 5 nm になります。初期条件で戻せます。</li>
    <li>赤い印または懸念点の行を選択すると、対象の図形と判定条件が表示されます。判定は非表示のレイヤーも含めて計算します。</li></ol>
    <h3>レイアウト操作</h3>
@@ -768,6 +783,7 @@
    <p>最悪条件では単層は最小寸法、配線と Via は包囲量最小、異層の配線は重なり最小、同層は間隔最小を表示します。白破線は元の設計です。断面図は最悪辺の位置関係を示す模式図です。</p>
    <h3>手元のGDSを開く</h3>
    <p>ボタンまたはドロップで 8 MiB・4,000 要素以内の小さな GDS を開けます。ファイルはこの端末内で処理します。加工条件のないデータでは「工程設定」でレイヤーを割り当てます。変更はメモリ内のみです。「結果を保存」で工程設定を含む JSON を保存できます。</p>
+   <p>同じ GDS を開いて「工程設定」から結果 JSON を読み込むと、選択図形、クリック座標、表示条件を復元して再計算できます。</p>
    <p>抵抗と重なりの評価は矩形が対象です。自動の Via 関係は設計上1つだけ重なる配線を選びます。接続抽出や実製品の保証には使用できません。モデルは未校正です。</p>
    <h3>データとライセンス</h3>
    <p>初期の2ファイルは架空データです。ほかの3ファイルは SkyWater 提供の SKY130 High Density Digital Standard Cells に由来します。図形データは KLayout で表示用に変換しています。</p>
@@ -775,9 +791,58 @@
    <details><summary>Apache License 2.0</summary><pre>${escape(license)}</pre></details>`,
     );
   }
-  function showSettings(initial) {
-    draft = clone(initial || profile || demoPreset);
-    if (!profile && !initial) {
+  // Restore only selection metadata from a verified layout. All physical results
+  // are recomputed, and shape references survive changes to layer assignments.
+  function savedView(data, p) {
+    if (
+      !layout.digest ||
+      data.gds?.sha256 !== layout.digest ||
+      data.gds?.top !== layout.top ||
+      data.version !== "PCE-L1/2.0" ||
+      !Array.isArray(data.selection) ||
+      ![1, 2].includes(data.selection.length) ||
+      !["design", "typ", "worst"].includes(data.view)
+    )
+      return null;
+    const original = Analysis.prepare(layout.shapes, p);
+    const items = [];
+    for (const record of data.selection) {
+      const q = record?.shape;
+      const target = Number.isInteger(q?.index) ? original[q.index] : null;
+      if (
+        !target ||
+        items.includes(target) ||
+        target.layer !== q.layer ||
+        target.cell !== q.cell ||
+        !Array.isArray(q.box) ||
+        q.box.length !== 4 ||
+        !target.box.every((v, k) => v === q.box[k])
+      )
+        return null;
+      items.push(target);
+    }
+    const point = data.point_nm;
+    if (
+      point != null &&
+      (!Array.isArray(point) ||
+        point.length !== 2 ||
+        !point.every(Number.isFinite) ||
+        !items.some((s) => point.every((v, k) => v >= s.box[k] - 2e8 && v <= s.box[k + 2] + 2e8)))
+    )
+      return null;
+    return {
+      items,
+      point: point ?? null,
+      view: data.view,
+      criterion: data.criterion === "area" ? "area" : "enclosure",
+    };
+  }
+  function showSettings(initial, result = null) {
+    resume = result && savedView(result, initial);
+    if (result && !initial && !resume)
+      throw Error("工程設定のない結果です。保存時と同じ GDS で読み込んでください。");
+    draft = clone(initial || (!result && profile) || demoPreset);
+    if ((!profile || result) && !initial) {
       for (const r of Analysis.ROLES) draft.layers[r].layer = null;
     }
     const layers = [...palette.keys()];
@@ -802,6 +867,14 @@
       `<p>各層に共通の仮定です。Bias と CD は直線配線の幅全体、Via は X・Y 各寸法に適用します。Overlay は層間の相対ずれ上限です。</p>
     <p class="hint">${escape(draft.source)}</p>
     <button class="text-btn" data-action="load-profile">工程設定・解析結果 JSON を読み込む</button><input type="file" accept=".json" id="profile-import" hidden>
+    ${
+      resume
+        ? `<label class="banner"><input type="checkbox" checked id="resume-view">保存した位置と表示条件も復元する（${resume.items.map((q) => escape(q.id)).join(" / ")}）</label>`
+        : result
+          ? info("同じ GDS と選択箇所を確認できないため、工程設定のみ読み込みます。")
+          : ""
+    }
+    ${initial || result ? '<p class="hint" id="import-note">レイヤーと値を確認して適用してください。結果は再計算します。</p>' : ""}
     <div id="settings-fields">${html.join("")}</div>`,
       '<button class="btn" data-action="cancel">キャンセル</button><button class="btn primary" data-action="apply">適用する</button>',
     );
@@ -811,9 +884,9 @@
       try {
         if (f.size > 2e6) throw Error("2 MB 以下の JSON を選択してください");
         const data = JSON.parse(await f.text());
-        const p = Analysis.validateProfile(data.profile || data);
-        showSettings(p);
-        $("modal-error").textContent = "レイヤーと値を確認して適用してください";
+        const result = data?.version === "PCE-L1/2.0" ? data : null;
+        const p = result?.profile === null ? null : Analysis.validateProfile(result ? result.profile : data);
+        showSettings(p, result);
       } catch (error) {
         $("modal-error").textContent = error.message;
       }
@@ -835,16 +908,17 @@
       for (const el of $("settings-fields").querySelectorAll("select"))
         draft.layers[el.dataset.mapping].layer = el.value || null;
       Analysis.validateProfile(draft);
-      updateProfile(draft);
+      const restoreView = $("resume-view")?.checked ? resume : null;
+      updateProfile(Analysis.ROLES.some((r) => draft.layers[r].layer) ? draft : null, restoreView);
       $("dialog").close();
-      toast("工程設定を適用しました");
+      toast(restoreView ? "選択位置を復元し、再計算しました" : "工程設定を適用しました");
     } catch (error) {
       $("modal-error").textContent = error.message;
     }
   }
-  function updateProfile(next) {
-    const rawA = shapes[a]?.points,
-      rawB = shapes[b]?.points;
+  function updateProfile(next, saved = null) {
+    const rawA = saved ? saved.items[0].points : shapes[a]?.points,
+      rawB = saved ? saved.items[1]?.points : shapes[b]?.points;
     profile = next;
     compute();
     a = Math.max(
@@ -852,12 +926,23 @@
       shapes.findIndex((s) => s.points === rawA),
     );
     b = shapes.find((s) => s.points === rawB)?.index ?? null;
-    if (b === null) mode = "single";
+    mode = b === null ? "single" : "pair";
     hits = [];
-    activePoint = null;
+    onCanvas.last = null;
+    activePoint = saved?.point ?? null;
     filter = "all";
     hidden.clear();
+    if (saved) {
+      view = saved.view;
+      criterion = saved.criterion;
+      inspector.scrollTop = 0;
+      viewer.fit(shapes);
+    }
     render();
+    if (activePoint) {
+      hits = viewer.itemsAt(activePoint);
+      renderSelection();
+    }
   }
   function exportResult() {
     const pair = getPair(),
@@ -956,8 +1041,11 @@
     criterion = "enclosure";
     if (mode === "single") b = null;
     else if (a !== null && b === null) b = preferredPartner(a);
-    hits = [];
-    activePoint = null;
+    if (!hits.includes(a)) {
+      hits = [];
+      activePoint = null;
+    }
+    onCanvas.last = null;
     render();
   };
   $("selected").onchange = (e) => {

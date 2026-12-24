@@ -346,9 +346,9 @@ const Drawing = (() => {
         x >= l && x <= r && y >= b && y <= t && (shape.rect || inside([x, y], vertices));
       const result = drawn.filter(contains);
       const area = (o) => (o.box[2] - o.box[0]) * (o.box[3] - o.box[1]);
-      return result
-        .sort((a, b) => Number(b.shape.role === "V1") - Number(a.shape.role === "V1") || area(a) - area(b))
-        .map((o) => o.shape.index);
+      return result.sort(
+        (a, b) => Number(b.shape.role === "V1") - Number(a.shape.role === "V1") || area(a) - area(b),
+      );
     }
     let grab = null;
     svg.addEventListener(
@@ -385,7 +385,12 @@ const Drawing = (() => {
       } else {
         const items = hits(p);
         svg.style.cursor = items.length ? "pointer" : "crosshair";
-        notify("move", { items, p, xy: fromXY(p) });
+        notify("move", {
+          items: items.map((o) => o.shape.index),
+          boxes: items.map((o) => o.box),
+          p,
+          xy: fromXY(p),
+        });
       }
     });
     svg.addEventListener("pointerleave", () => notify("leave"));
@@ -400,7 +405,12 @@ const Drawing = (() => {
       svg.classList.remove("dragging");
       if (moved) return;
       if (warn != null) notify("issue", +warn);
-      else notify("pick", { items: hits(point(e)), shift: e.shiftKey, xy: fromXY(point(e)) });
+      else
+        notify("pick", {
+          items: hits(point(e)).map((o) => o.shape.index),
+          shift: e.shiftKey,
+          xy: fromXY(point(e)),
+        });
     });
     function fitSelection(items, point = null) {
       if (!items.length) return;
@@ -430,7 +440,8 @@ const Drawing = (() => {
         redraw();
       }
     }).observe(svg);
-    return { fit, zoom, pan, render, fitSelection, isVisible };
+    const itemsAt = (point) => hits(toXY(point)).map((o) => o.shape.index);
+    return { fit, zoom, pan, render, fitSelection, isVisible, itemsAt };
   }
   return { create, colors, others, inside };
 })();

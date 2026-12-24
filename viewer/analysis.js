@@ -283,6 +283,9 @@ const Analysis = (() => {
       result.reason = "少なくとも一方が矩形ではありません。外接枠で重なりや間隔を推定しません。";
       return result;
     }
+    // A process corner that collapses a wire leaves the drawn GDR intact.
+    if (same && a.model)
+      result.rules.push(rule("設計間隔", design.distance, a.model.gdrSpace, "nm", true, "GDR"));
     if (!a.model || !b.model || !a.boxes || !b.boxes) {
       result.reason = a.reason || b.reason || "加工後形状を確定できません。";
       return result;
@@ -295,7 +298,6 @@ const Analysis = (() => {
       result.rules.push(rule("最小Via包囲量", range.enclosure.low, model.enclosure));
       result.rules.push(rule("最小重なり面積", range.area.low, model.minArea, "nm²"));
     } else if (same) {
-      result.rules.push(rule("設計間隔", design.distance, a.model.gdrSpace, "nm", true, "GDR"));
       result.rules.push(rule("最小間隔", range.distance.low, a.model.minSpace));
       if (!a.via && !a.reason && !b.reason && a.axis === b.axis && range.distance.low > 0) {
         const length = design.overlap[1 - a.axis];
@@ -424,8 +426,11 @@ const Analysis = (() => {
         }
         for (let j = i + 1; j < mapped.length; j++) {
           const b = mapped[j];
-          if (a.shape.layer === b.shape.layer && a.boxes && b.boxes)
-            count(pair(a, b, profile), [a.shape.index, b.shape.index]);
+          if (a.shape.layer === b.shape.layer && a.shape.rect && b.shape.rect) {
+            const comparison = pair(a, b, profile);
+            // Missing corners are already reported for the individual shapes.
+            count({ rules: comparison.rules }, [a.shape.index, b.shape.index]);
+          }
         }
       }
     }

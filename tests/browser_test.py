@@ -24,6 +24,17 @@ def exercise(page):
     def choose(slot, value):
         page.select_option("#pick-" + slot, str(value))
 
+    def load_result(value):
+        click("#settings")
+        at("#profile-import").set_input_files(
+            {
+                "name": "conditions.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(value).encode(),
+            }
+        )
+        expect(at("#import-note")).to_contain_text("確認して適用")
+
     def hit(index, fraction=0.5, shift=False):
         rect = at(f"#g-{index}").bounding_box()
         if shift:
@@ -64,7 +75,8 @@ def exercise(page):
     assert "M2-02" in text("#selected .location")
     click("[data-view=worst]")
     assert "-2.5 nm" in at("#canvas").text_content()
-    page.screenshot(path=OUT / "pair.png")
+    expect(at("[data-view=worst]")).to_have_attribute("aria-pressed", "true")
+    page.screenshot(path=OUT / "pair.png", animations="disabled")
     click("#focus")
     page.screenshot(path=OUT / "closeup.png")
     click("#fit")
@@ -120,6 +132,26 @@ def exercise(page):
     click("#selected [data-hit='1']")
     expect(at("#pick-A")).to_have_value("1")
     print("PASS conductor pairs, diagnostic navigation, per-layer visibility and overlap picking")
+    hit(6)
+    click("#selected [data-hit='0']")
+    click("[data-mode=pair]")
+    expect(at("#pick-B")).to_have_value("6")
+    point = saved()["point_nm"]
+    assert abs(point[0] - 995) < 3 and abs(point[1] - 155) < 3
+    click("[data-mode=single]")
+    hit(1, 225 / 1640)
+    click("#selected [data-hit='1']")
+    click("[data-mode=pair]")
+    expect(at("#pick-B")).to_have_value("11")
+    click("[data-mode=single]")
+    hit(1)
+    click("[data-view=typ]")
+    at("#g-1").hover()
+    expect(at("#hover")).to_contain_text("1640 × 90 nm")
+    click("[data-view=design]")
+    print(
+        "PASS local pairing on a wire with multiple vias, wire crossing and processed hover dimensions"
+    )
     click("#settings")
     expect(at("#dialog")).to_be_visible()
     page.screenshot(path=OUT / "settings.png")
@@ -141,19 +173,37 @@ def exercise(page):
     page.select_option("#dataset", "0")
     assert "± 5" in text("#insights")
     click("#restore")
-    click("#settings")
-    at("#profile-import").set_input_files(
-        {
-            "name": "conditions.json",
-            "mimeType": "application/json",
-            "buffer": json.dumps(value).encode(),
-        }
-    )
-    expect(at("#modal-error")).to_contain_text("確認して適用")
+    load_result(value)
+    expect(at("#resume-view")).to_be_checked()
     click("[data-action=apply]")
     assert "± 5" in text("#insights")
     click("#restore")
     print("PASS profile validation, data switching, original model, settings re-import")
+    choose("A", 2)
+    data["relationship"]["range"]["enclosure"]["low"] = 1234
+    load_result(data)
+    expect(at("#resume-view")).to_be_checked()
+    click("[data-action=apply]")
+    expect(at("#pick-A")).to_have_value("1")
+    expect(at("#pick-B")).to_have_value("7")
+    assert at("[data-view=worst]").get_attribute("aria-pressed") == "true"
+    assert saved()["point_nm"] == data["point_nm"]
+    assert "5 nm" in text("#insights .number")
+    click("#restore")
+    click("[data-mode=single]")
+    choose("A", 2)
+    load_result(data)
+    at("#resume-view").uncheck()
+    click("[data-action=apply]")
+    expect(at("#pick-A")).to_have_value("2")
+    assert not at("#pick-B").count()
+    data["gds"]["sha256"] = "0" * 64
+    load_result(data)
+    assert not at("#resume-view").count()
+    assert "工程設定のみ" in text("#dialog")
+    click("[data-action=cancel]")
+    click("#restore")
+    print("PASS result replay, fresh calculation, selection opt-out and GDS mismatch protection")
     for idx, count in [(2, 46), (3, 48), (4, 190)]:
         page.select_option("#dataset", str(idx))
         assert text("#shape-count") == str(count)
@@ -162,6 +212,13 @@ def exercise(page):
         assert "0 Ω" not in text("#evaluation")
     page.select_option("#dataset", "2")
     page.screenshot(path=OUT / "sky130.png")
+    choose("A", 3)
+    unassigned = saved()
+    choose("A", 4)
+    load_result(unassigned)
+    click("[data-action=apply]")
+    expect(at("#pick-A")).to_have_value("3")
+    assert saved()["profile"] is None
     click("#visibility")
     click("[data-only='68/20']")
     assert at("[data-shape]").count() == 2

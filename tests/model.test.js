@@ -196,6 +196,17 @@ test("GDR and process failures are counted independently; centers remain fixed",
   approx(improved.pair("M1-02", "M1-03").range.distance.low, 70);
   assert.deepEqual(improved.pair("M1-04", "M1-05").rules, x.rules);
 });
+test("A collapsed process corner does not hide a failing design spacing", () => {
+  const ex = fixture(0, (p) => (p.layers.M1.bias = -120));
+  const x = ex.pair("M1-04", "M1-05");
+  assert.equal(x.range, undefined);
+  assert.deepEqual(
+    x.rules.map((r) => [r.stage, r.value, r.state]),
+    [["GDR", 62, "FAIL"]],
+  );
+  assert.equal(ex.scan.issues.filter((i) => i.stage === "GDR" && i.value === 62).length, 1);
+  assert.equal(x.capacitance, undefined);
+});
 test("Analytic extrema enclose exhaustive CD and relative alignment sweep", () => {
   // Axis-aligned bounds use independent X and Y shifts. Exact centering may be
   // inside the range; integer centers and steps put those points in the sweep.

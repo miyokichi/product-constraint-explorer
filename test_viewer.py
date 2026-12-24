@@ -1,6 +1,8 @@
 """Independent checks of the KLayout geometry path and offline packaging."""
 
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +33,69 @@ class ViewerKLayoutTests(unittest.TestCase):
             self.assertEqual(
                 path.read_bytes(), (ROOT / "data" / "array" / "crossbar.gds").read_bytes()
             )
+
+    @unittest.skipUnless(
+        shutil.which("node"), "Node.js is needed to cross-check the browser reader"
+    )
+    def test_browser_nested_arrays_and_paths(self):
+        """Compare two levels of AREF, all eight orientations and odd-width PATH rounding."""
+
+        def coordinates(scene):
+            return sorted(
+                (s["layer"], s["path"], s["rect"], sorted(s["points"])) for s in scene["shapes"]
+            )
+
+        js = """
+            const raw = require('node:fs').readFileSync(process.argv[1]);
+            const gds = require('./viewer/reader.js').read(Uint8Array.from(raw).buffer);
+            process.stdout.write(JSON.stringify(gds));
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "nested.gds"
+            for dbu in (0.0005, 0.001, 0.001 / 3):
+                with self.subTest(dbu=dbu):
+                    layout = db.Layout()
+                    layout.dbu = dbu
+                    top, group, item = [layout.create_cell(c) for c in ("TOP", "GROUP", "ITEM")]
+                    polys = item.shapes(layout.layer(41, 7))
+                    polys.insert(db.Box(-5, -200, 185, 0))
+                    for width in (20, 21):
+                        for i, ext in enumerate([(), (10, 10), (0, 5), (-1, 2)]):
+                            k = 80 * i + 40 * (width - 20)
+                            pts = (
+                                [db.Point(k, 10), db.Point(k, 200)]
+                                if i % 2
+                                else [db.Point(400, k), db.Point(90, k)]
+                            )
+                            polys.insert(db.Path(pts, width, *ext))
+                    for i in range(8):
+                        group.insert(
+                            db.CellInstArray(
+                                item.cell_index(),
+                                db.Trans(i % 4, i >= 4, -500, 700 * i),
+                                db.Vector(800, 0),
+                                db.Vector(0, 8000),
+                                3,
+                                2,
+                            )
+                        )
+                    top.insert(
+                        db.CellInstArray(
+                            group.cell_index(),
+                            db.Trans(3, True, -10000, 10000),
+                            db.Vector(20000, 0),
+                            db.Vector(0, 10000),
+                            2,
+                            2,
+                        )
+                    )
+                    layout.write(str(path))
+                    expected = read_layout(path)
+                    actual = json.loads(
+                        subprocess.check_output(["node", "-e", js, str(path)], cwd=ROOT, timeout=30)
+                    )
+                    self.assertEqual(len(actual["shapes"]), 1728)
+                    self.assertEqual(coordinates(actual), coordinates(expected))
 
     def test_unmapped_references(self):
         for s, count in zip(self.scenes[2:], (54, 58, 204)):
